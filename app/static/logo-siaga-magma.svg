@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0B1220"/>
+    </linearGradient>
+    <linearGradient id="lavaL" x1="30" y1="54" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="lavaR" x1="64" y1="54" x2="98" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F48C56"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+  <!-- Circular Civic Badge -->
+  <circle cx="64" cy="64" r="60" fill="url(#bgGrad)" stroke="#F48C56" stroke-width="5"/>
+  <!-- Outer Signal Wave (Gold) -->
+  <path d="M 38 40 A 32 32 0 0 1 90 40" stroke="#FACC15" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Inner Signal Wave (White) -->
+  <path d="M 48 49 A 20 20 0 0 1 80 49" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Summit Beacon Dot -->
+  <circle cx="64" cy="54" r="5" fill="#FACC15"/>
+  <!-- Geometric Volcano Left Facet -->
+  <path d="M 24 98 L 54 58 L 64 63 L 64 98 Z" fill="url(#lavaL)"/>
+  <!-- Geometric Volcano Right Facet -->
+  <path d="M 104 98 L 74 58 L 64 63 L 64 98 Z" fill="url(#lavaR)"/>
+  <!-- Crisp White Ridge Highlight -->
+  <path d="M 54 58 L 64 64 L 74 58" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Base Horizon Accent -->
+  <rect x="26" y="96" width="76" height="5" rx="2.5" fill="#FFFFFF" opacity="0.92"/>
+</svg>
