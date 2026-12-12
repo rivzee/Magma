@@ -34,8 +34,8 @@
     }
     .topbar {
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 10px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -45,28 +45,57 @@
       top: 0;
       z-index: 500;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .sm-logo { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; display: block; }
-    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .sm-logo { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: block; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.2px; }
     .brand-sub { font-size: 11px; color: var(--muted); }
-    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-tabs {
+      display: inline-flex; gap: 4px; background: #F1F5F9;
+      padding: 4px; border-radius: 10px; border: 1px solid #E2E8F0;
+    }
     .nav-tab {
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--ink); font-weight: 600; font-size: 13px;
-      padding: 8px 16px; border-radius: 8px; cursor: pointer;
-      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      border: 0; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 12.5px;
+      padding: 6px 14px; border-radius: 7px; cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
     }
-    .nav-tab:hover { border-color: #94A3B8; background: #F8FAFC; }
-    .nav-tab.active { background: #FFF7ED; border-color: var(--lv3-cta); color: var(--lv3-cta); }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      background: #FFFFFF; color: var(--ink); font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+    }
     .sim-pill {
-      background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155;
-      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px;
+      background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155;
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .site-footer {
-      max-width: 1400px; margin: 0 auto 28px; padding: 14px 24px 0;
-      border-top: 1px solid var(--border); font-size: 11px; color: var(--muted);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    .sim-dot { width: 7px; height: 7px; border-radius: 50%; background: #2563EB; }
+    /* Bar 2: Compact Live Volcano Status Strip */
+    .alert-strip {
+      background: linear-gradient(90deg, #FFF7ED 0%, #FFFFFF 55%, #FFF7ED 100%);
+      border-bottom: 1px solid #FED7AA;
+      padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; font-size: 12.5px;
     }
+    .level-pill {
+      background: var(--lv3); border: 1px solid var(--lv3-cta); color: #0F172A;
+      font-weight: 800; font-size: 11px; padding: 3px 10px; border-radius: 6px;
+      letter-spacing: 0.2px;
+    }
+    .coord-chip {
+      font-family: "Liberation Mono", Consolas, monospace; font-size: 11px;
+      background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569;
+      padding: 2px 8px; border-radius: 6px;
+    }
+    /* Bar 3: Refined Civic Attribution Sub-bar */
+    .meta-bar {
+      background: #1E293B; color: #CBD5E1;
+      padding: 6px 24px; font-size: 11.5px;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .meta-bar strong { color: #F8FAFC; font-weight: 700; }
+    .meta-sep { color: #64748B; margin: 0 6px; }
 
     .container { max-width: 1400px; margin: 20px auto; padding: 0 24px 40px; }
     .view { display: none; }
@@ -222,8 +251,24 @@
       <button class="nav-tab active" onclick="switchTab('citizen', this)">Saluran &amp; Artikel Siaga</button>
       <button class="nav-tab" onclick="switchTab('ai', this)">Pipeline Agentic AI &amp; API MAGMA</button>
     </nav>
-    <div class="sim-pill" id="modeBadge">Simulasi</div>
+    <div class="sim-pill"><span class="sim-dot"></span><span id="modeBadge">Mode Simulasi</span></div>
   </header>
+
+  <!-- Bar 2: Live Volcano Status Strip -->
+  <div class="alert-strip">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
+      <strong id="topVolcano">G. Lewotobi Laki-laki (Flores Timur, NTT)</strong>
+      <span class="coord-chip" id="topCoords">-8.5389, 122.7750</span>
+    </div>
+    <div style="color:#9A3412;font-weight:700;font-size:12px;" id="topRilis">Rilis 14:20 WITA &bull; Area Bahaya 5.0 km &amp; Sektoral 6.0 km BD-TL</div>
+  </div>
+
+  <!-- Bar 3: Refined Civic Attribution Bar -->
+  <div class="meta-bar">
+    <span><strong>Sumber:</strong> MAGMA Indonesia, PVMBG<span class="meta-sep">|</span><span id="metaUpdate">Diperbarui 14:20 WITA</span></span>
+    <span>Aplikasi independen open source<span class="meta-sep">&bull;</span>Bukan kanal peringatan resmi PVMBG</span>
+  </div>
 
   <main class="container">
     <!-- TAB 1 (DEFAULT): SALURAN WHATSAPP 1-ARAH + PORTAL DETAIL ARTIKEL & PETA -->
@@ -426,11 +471,6 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <span>Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> &bull; <span id="footerUpdate">Diperbarui 14:20 WITA</span></span>
-    <span>Aplikasi independen open source, bukan kanal peringatan resmi PVMBG.</span>
-  </footer>
-
   <div class="toast" id="toast"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -559,9 +599,13 @@
       const fc = STATE.stage3_fact_checker;
       const out = fc.output_terverifikasi;
 
-      document.getElementById('modeBadge').textContent = v.is_simulation ? 'Simulasi' : 'Live API';
+      document.getElementById('modeBadge').textContent = v.is_simulation ? 'Mode Simulasi' : 'Live API';
+      document.getElementById('topLevel').textContent = v.level_aktivitas.toUpperCase();
+      document.getElementById('topVolcano').textContent = `${v.gunung} (${v.lokasi})`;
+      document.getElementById('topCoords').textContent = `${v.koordinat.lat}, ${v.koordinat.lon}`;
+      document.getElementById('topRilis').textContent = `Rilis ${v.waktu_rilis} • Area Bahaya ${v.radius_utama_km} km & Sektoral ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}`;
+      document.getElementById('metaUpdate').textContent = `Diperbarui ${v.atribusi.waktu_diperbarui}`;
       document.getElementById('cacheInfo').textContent = `Cache aktif (${v.atribusi.usia_cache_detik} dtk) • Kredensial API tersimpan khusus di .env server.`;
-      document.getElementById('footerUpdate').textContent = `Diperbarui ${v.atribusi.waktu_diperbarui}`;
 
       const kvs = [
         ['gunung', v.gunung],
