@@ -26,3 +26,4 @@ Dokumen ini merupakan lampiran resmi pemindaian kerentanan dependensi untuk **MA
 3. **Cache & Batas Polling:** Login API MAGMA dibatasi maksimal 1x/jam dengan penyimpanan token aman; cache respons minimal 10 detik (>= 3 detik) dilengkapi stempel waktu pembaruan.
 4. **HTTP Security Headers:** Middleware FastAPI menambahkan `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, dan `Referrer-Policy: strict-origin-when-cross-origin` pada setiap respons.
 5. **Minimal Attack Surface:** Tidak ada fungsi unggah berkas publik tanpa autentikasi dan seluruh input parameter divalidasi ketat.
+

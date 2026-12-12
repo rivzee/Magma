@@ -425,3 +425,4 @@ INDONESIA_VOLCANOES: Dict[str, Dict[str, Any]] = {
         ],
     ),
 }
+
