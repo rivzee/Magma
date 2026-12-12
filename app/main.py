@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -30,6 +30,7 @@ from app.agentic_pipeline import (
 )
 from app.magma_client import MagmaApiClient, OFFICIAL_DISCLAIMER, OFFICIAL_SOURCE_LABEL
 from app.notifiers import dispatch_notifications
+from app.poster_generator import generate_hazard_poster_png
 
 load_dotenv()
 
@@ -108,6 +109,15 @@ async def health() -> Dict[str, Any]:
         "sumber": OFFICIAL_SOURCE_LABEL,
         "disclaimer": OFFICIAL_DISCLAIMER,
     }
+
+
+@app.get("/api/poster.png")
+async def get_poster_png():
+    """Auto-generated OpenStreetMap + BPPTKG hazard poster PNG for WhatsApp Channel / Matrix / ntfy."""
+    var_data = await magma_client.get_latest_var()
+    s1 = stage1_watcher_geoparser(var_data)
+    png = await generate_hazard_poster_png(var_data, s1["desa_terpetakan"])
+    return Response(content=png, media_type="image/png")
 
 
 @app.get("/api/dashboard")
