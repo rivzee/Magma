@@ -161,13 +161,43 @@
     @media (max-width: 1120px) { .citizen-grid { grid-template-columns: 1fr; } }
     .inatews-strip {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; margin-bottom: 14px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 720px) { .inatews-strip { grid-template-columns: 1fr; } }
-    .inatews-metric-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .inatews-metric-val { font-size: 14px; color: var(--ink); font-weight: 800; margin-top: 2px; }
-    #detailMap { height: 280px; width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    @media (max-width: 720px) { .inatews-strip { grid-template-columns: repeat(2, 1fr); } }
+    .metric-card {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .inatews-metric-lbl { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .inatews-metric-val { font-size: 16px; color: var(--ink); font-weight: 800; margin-top: 2px; }
+    .inatews-metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    #detailMap { height: 340px; width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .map-wrap { position: relative; }
+    .map-float-legend {
+      position: absolute; bottom: 26px; left: 12px; z-index: 420;
+      background: rgba(255, 255, 255, 0.94); border: 1px solid #CBD5E1;
+      border-radius: 10px; padding: 8px 10px; font-size: 11px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14); max-width: 230px;
+    }
+    .leg-item { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; color: #0F172A; }
+    .leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(15,23,42,0.25); }
+    @keyframes craterPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .crater-badge-icon {
+      background: #DC2626; color: #FFF; border: 2.5px solid #FFF;
+      border-radius: 50%; font-weight: 800; font-size: 10px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; line-height: 1.05;
+      animation: craterPulse 2s infinite;
+    }
+    .zone-label-tip {
+      background: rgba(15, 23, 42, 0.86); color: #FFF; border: 0;
+      border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
     .scale-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
     .scale-pill { font-size: 10px; font-weight: 800; text-align: center; padding: 4px 2px; border-radius: 4px; }
     .phone {
@@ -486,23 +516,64 @@
               </div>
             </div>
 
-            <!-- Interactive Mini Hero Map (Leaflet + OpenStreetMap) -->
-            <div id="detailMap"></div>
+            <!-- Interactive Hero Map (Leaflet + OpenStreetMap + Floating BPPTKG Legend) -->
+            <div class="map-wrap">
+              <div id="detailMap"></div>
+              <div class="map-float-legend">
+                <div style="font-weight:800;color:#9A3412;font-size:10px;letter-spacing:0.3px;">LEGENDA ZONA BAHAYA (BPPTKG)</div>
+                <div class="leg-item"><span class="leg-dot" style="background:#DC2626;"></span>Steril Utama: 5.0 km</div>
+                <div class="leg-item"><span class="leg-dot" style="background:#F48C56;"></span>Sektoral BD-TL: 6.0 km</div>
+                <div class="leg-item"><span class="leg-dot" style="background:#FACC15;"></span>KRB II (Waspada): 6.5 km</div>
+                <div class="leg-item"><span class="leg-dot" style="background:#46B538;"></span>KRB I / Posko Aman: &gt; 7 km</div>
+              </div>
+            </div>
 
-            <!-- 3-Column InaTEWS-Style Telemetry Strip -->
+            <!-- 6-Card Quantitative Volcano Telemetry Strip (PVMBG Equivalent of InaTEWS M 5.4 / Depth) -->
             <div class="inatews-strip">
-              <div>
-                <div class="inatews-metric-lbl">Waktu Rilis PVMBG</div>
-                <div class="inatews-metric-val" id="detWaktu">2026-12-12 14:20 WITA</div>
+              <div class="metric-card" style="background:#F48C56;border-color:#C2410C;">
+                <div class="inatews-metric-lbl" style="color:#0F172A;">Tingkat Aktivitas</div>
+                <div class="inatews-metric-val" id="detLevel">LEVEL III (SIAGA)</div>
+                <div class="inatews-metric-sub" style="color:#0F172A;" id="detWaktu">Rilis: 14:20 WITA</div>
               </div>
-              <div>
-                <div class="inatews-metric-lbl">Koordinat Puncak</div>
-                <div class="inatews-metric-val" id="detKoord">-8.5389, 122.7750</div>
+              <div class="metric-card">
+                <div class="inatews-metric-lbl">Tinggi Kolom Abu</div>
+                <div class="inatews-metric-val" id="detAbu">800 m</div>
+                <div class="inatews-metric-sub" id="detAbuSub">Kelabu ke arah Barat Daya</div>
               </div>
-              <div>
-                <div class="inatews-metric-lbl">Area Bahaya Resmi</div>
-                <div class="inatews-metric-val" style="color:var(--lv3-cta);" id="detRadius">5.0 km &amp; Sektoral 6.0 km BD-TL</div>
+              <div class="metric-card">
+                <div class="inatews-metric-lbl">Amplitudo Tremor</div>
+                <div class="inatews-metric-val" style="color:var(--lv4);" id="detTremor">4.0 mm</div>
+                <div class="inatews-metric-sub">Tremor menerus (Pos PGA)</div>
               </div>
+              <div class="metric-card">
+                <div class="inatews-metric-lbl">Kegempaan Vulkanik</div>
+                <div class="inatews-metric-val" id="detGempa">14x Guguran &bull; 8x VD</div>
+                <div class="inatews-metric-sub">Tekanan magma mendorong naik</div>
+              </div>
+              <div class="metric-card">
+                <div class="inatews-metric-lbl">Radius Area Bahaya</div>
+                <div class="inatews-metric-val" style="color:var(--lv3-cta);" id="detRadius">5.0 km &amp; 6.0 km BD-TL</div>
+                <div class="inatews-metric-sub" id="detKoord">Kawah: -8.5389, 122.7750</div>
+              </div>
+              <div class="metric-card">
+                <div class="inatews-metric-lbl">Kode VONA (Penerbangan)</div>
+                <div class="inatews-metric-val" style="color:#C2410C;" id="detVona">ORANGE</div>
+                <div class="inatews-metric-sub">Peringatan abu vulkanik aktif</div>
+              </div>
+            </div>
+
+            <!-- Compact Affected Villages & Exact Distances Table -->
+            <div class="card" style="background:#F8FAFC;margin-bottom:14px;">
+              <div class="card-head" style="margin-bottom:8px;">
+                <strong style="font-size:13px;">Daftar Desa Terdampak &amp; Jarak Pasti dari Kawah</strong>
+                <span class="badge b-red">3 DESA WAJIB MENGUNGSI</span>
+              </div>
+              <table>
+                <thead>
+                  <tr><th>Desa</th><th>Jarak Kawah</th><th>Status Bahasa Awam</th><th>Saluran</th></tr>
+                </thead>
+                <tbody id="detailVillagesBody"></tbody>
+              </table>
             </div>
 
             <!-- Full Agentic AI Mitigation Article Cards -->
@@ -573,20 +644,85 @@
       if (id === 'citizen') setTimeout(initDetailMap, 80);
     }
 
+    function makeSectorPolygon(lat, lon, radiusKm, startDeg, endDeg) {
+      const pts = [[lat, lon]];
+      const dLat = radiusKm / 111.32;
+      const dLon = radiusKm / (111.32 * Math.cos(lat * Math.PI / 180));
+      for (let deg = startDeg; deg <= endDeg; deg += 4) {
+        const rad = deg * Math.PI / 180;
+        pts.push([lat + dLat * Math.cos(rad), lon + dLon * Math.sin(rad)]);
+      }
+      pts.push([lat, lon]);
+      return pts;
+    }
+
+    function populateVolcanoMap(mapObj) {
+      const v = STATE.var;
+      const k = v.koordinat;
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
+      }).addTo(mapObj);
+
+      // 1. Concentric BPPTKG zones
+      L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.22, dashArray: '6,4', weight: 1.5 })
+        .addTo(mapObj).bindPopup('<strong>KRB I (8.0 km)</strong><br />Area pemantauan normal & waspada abu.');
+      L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.20, dashArray: '6,4', weight: 1.5 })
+        .addTo(mapObj).bindPopup('<strong>KRB II (6.5 km)</strong><br />Siapkan tas siaga & pantau informasi PVMBG.');
+
+      // 2. Real 6.0 km SW & NE Sectoral Polygons (Barat Daya & Timur Laut)
+      const swSector = makeSectorPolygon(k.lat, k.lon, v.radius_sektoral_km, 195, 255);
+      const neSector = makeSectorPolygon(k.lat, k.lon, v.radius_sektoral_km, 15, 75);
+      L.polygon(swSector, { color: '#C2410C', fillColor: '#F48C56', fillOpacity: 0.45, weight: 2 })
+        .addTo(mapObj).bindPopup(`<strong>Sektoral ${v.radius_sektoral_km} km Barat Daya</strong><br />Area bahaya awan panas guguran.`);
+      L.polygon(neSector, { color: '#C2410C', fillColor: '#F48C56', fillOpacity: 0.45, weight: 2 })
+        .addTo(mapObj).bindPopup(`<strong>Sektoral ${v.radius_sektoral_km} km Timur Laut</strong><br />Area bahaya awan panas guguran.`);
+
+      // 3. Core 5.0 km Sterile Zone
+      L.circle([k.lat, k.lon], { radius: v.radius_utama_km * 1000, color: '#DC2626', fillColor: '#DC2626', fillOpacity: 0.30, weight: 2 })
+        .addTo(mapObj).bindPopup(`<strong>Area Steril Utama ${v.radius_utama_km} km</strong><br />Wajib kosong dari seluruh aktivitas.`);
+
+      // 4. Permanent numeric distance badge on sector edge
+      L.tooltip({ permanent: true, direction: 'right', className: 'zone-label-tip' })
+        .setLatLng([k.lat + 0.038, k.lon + 0.042])
+        .setContent(`Sektoral ${v.radius_sektoral_km} km BD-TL`)
+        .addTo(mapObj);
+
+      // 5. Pulsing LVL III Crater Badge (InaTEWS-style center alert marker)
+      const craterIcon = L.divIcon({
+        className: 'crater-badge-icon',
+        html: '<div>LVL<br/>III</div>',
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+      });
+      L.marker([k.lat, k.lon], { icon: craterIcon })
+        .addTo(mapObj)
+        .bindPopup(`<strong>${v.gunung}</strong><br />${v.level_aktivitas}<br />Kolom Abu: ${v.kolom_abu}<br />Tremor: ${v.kegempaan.tremor_amplitudo_mm} mm`);
+
+      // 6. Villages with exact distance labels & green evacuation polylines to Posko Boru
+      const boru = STATE.stage1_watcher.desa_terpetakan.find(x => x.is_posko);
+      STATE.stage1_watcher.desa_terpetakan.forEach(d => {
+        const col = d.is_posko ? '#2B7A21' : (!d.bts_data_ok ? '#DC2626' : '#C2410C');
+        const m = L.circleMarker([d.lat, d.lon], { radius: 7, color: '#FFF', fillColor: col, fillOpacity: 1, weight: 2 })
+          .addTo(mapObj)
+          .bindPopup(`<strong>${d.nama}</strong><br />Jarak Kawah: <strong>${d.jarak_km} km</strong> (${d.zona})<br />Saluran: ${d.saluran_awal}`);
+        if (d.is_posko || d.id === 'klatanlo' || d.id === 'dulipali') {
+          m.bindTooltip(`${d.is_posko ? 'Posko Boru' : d.nama.replace('Desa ', '')} (${d.jarak_km} km)`, {
+            permanent: true, direction: d.is_posko ? 'left' : 'bottom', offset: [0, 6], className: 'zone-label-tip'
+          });
+        }
+        if (!d.is_posko && d.zona === 'KRB III' && boru) {
+          L.polyline([[d.lat, d.lon], [boru.lat, boru.lon]], { color: '#2B7A21', weight: 2.5, dashArray: '5,5' }).addTo(mapObj);
+        }
+      });
+    }
+
     function initDetailMap() {
       if (!STATE) return;
       if (DETAIL_MAP) { DETAIL_MAP.invalidateSize(); return; }
       const k = STATE.var.koordinat;
       DETAIL_MAP = L.map('detailMap').setView([k.lat, k.lon], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
-      }).addTo(DETAIL_MAP);
-      L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.22, dashArray: '5,4' }).addTo(DETAIL_MAP);
-      L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.2, dashArray: '5,4' }).addTo(DETAIL_MAP);
-      L.circle([k.lat, k.lon], { radius: 5000, color: '#DC2626', fillColor: '#DC2626', fillOpacity: 0.28 }).addTo(DETAIL_MAP);
-      L.circleMarker([k.lat, k.lon], { radius: 7, color: '#FFF', fillColor: '#9A3412', fillOpacity: 1, weight: 2 })
-        .addTo(DETAIL_MAP).bindPopup(`<strong>${STATE.var.gunung}</strong><br />${STATE.var.level_aktivitas}`);
+      populateVolcanoMap(DETAIL_MAP);
     }
 
     function focusDetailPortal() {
@@ -672,6 +808,29 @@
         </div>
       `;
 
+      // Populate 6 quantitative telemetry cards + affected villages table in Portal Detail
+      document.getElementById('detLevel').textContent = v.level_aktivitas.toUpperCase();
+      document.getElementById('detWaktu').textContent = `Rilis: ${v.waktu_rilis}`;
+      document.getElementById('detAbu').textContent = v.kolom_abu.split(' ').slice(0, 2).join(' ');
+      document.getElementById('detAbuSub').textContent = v.kolom_abu;
+      document.getElementById('detTremor').textContent = `${v.kegempaan.tremor_amplitudo_mm.toFixed(1)} mm`;
+      document.getElementById('detGempa').textContent = `${v.kegempaan.guguran}x Guguran • ${v.kegempaan.vulkanik_dalam}x VD`;
+      document.getElementById('detRadius').textContent = `${v.radius_utama_km} km & ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}`;
+      document.getElementById('detKoord').textContent = `Kawah: ${v.koordinat.lat}, ${v.koordinat.lon}`;
+      document.getElementById('detVona').textContent = v.kode_vona;
+
+      document.getElementById('detailVillagesBody').innerHTML = STATE.stage1_watcher.desa_terpetakan.map(d => {
+        const awam = d.is_posko ? '<span class="badge b-green">POSKO AMAN</span>' : (
+          d.zona === 'KRB III' ? '<span class="badge b-red">WAJIB MENGUNGSI</span>' : '<span class="badge b-orange">WASPADA ABU</span>'
+        );
+        return `<tr>
+          <td><strong>${d.nama}</strong></td>
+          <td style="font-family:Consolas,monospace;font-weight:700;">${d.jarak_km} km (${d.arah})</td>
+          <td>${awam}</td>
+          <td style="font-size:11px;">${!d.bts_data_ok ? '<strong style="color:#DC2626;">SMS 2G Failover</strong>' : d.saluran_awal}</td>
+        </tr>`;
+      }).join('');
+
       renderVillages('all');
     }
 
@@ -729,31 +888,7 @@
       if (LEAFLET_MAP) { LEAFLET_MAP.invalidateSize(); return; }
       const k = STATE.var.koordinat;
       LEAFLET_MAP = L.map('krbMap').setView([k.lat, k.lon], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap contributors | Sumber data: MAGMA Indonesia, PVMBG'
-      }).addTo(LEAFLET_MAP);
-
-      // BPPTKG 4-level concentric rings
-      L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.25, dashArray: '6,4' }).addTo(LEAFLET_MAP).bindPopup('KRB I (8 km)');
-      L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.22, dashArray: '6,4' }).addTo(LEAFLET_MAP).bindPopup('KRB II (6.5 km)');
-      L.circle([k.lat, k.lon], { radius: 5000, color: '#DC2626', fillColor: '#DC2626', fillOpacity: 0.28 }).addTo(LEAFLET_MAP).bindPopup('Zona Steril Utama 5.0 km');
-
-      // Crater marker
-      L.circleMarker([k.lat, k.lon], { radius: 8, color: '#FFF', fillColor: '#9A3412', fillOpacity: 1, weight: 2 })
-        .addTo(LEAFLET_MAP).bindPopup(`<strong>Puncak ${STATE.var.gunung}</strong><br />${STATE.var.level_aktivitas}`);
-
-      // Villages & Evacuation line to Posko Boru
-      const boru = STATE.stage1_watcher.desa_terpetakan.find(v => v.is_posko);
-      STATE.stage1_watcher.desa_terpetakan.forEach(v => {
-        const col = v.is_posko ? '#2B7A21' : (!v.bts_data_ok ? '#DC2626' : '#C2410C');
-        L.circleMarker([v.lat, v.lon], { radius: 7, color: '#FFF', fillColor: col, fillOpacity: 1, weight: 2 })
-          .addTo(LEAFLET_MAP)
-          .bindPopup(`<strong>${v.nama}</strong><br />${v.zona} (${v.jarak_km} km)<br />Saluran: ${v.saluran_awal}`);
-        if (!v.is_posko && v.zona === 'KRB III' && boru) {
-          L.polyline([[v.lat, v.lon], [boru.lat, boru.lon]], { color: '#2B7A21', weight: 2.5, dashArray: '5,5' }).addTo(LEAFLET_MAP);
-        }
-      });
+      populateVolcanoMap(LEAFLET_MAP);
     }
 
     async function sendQuickChat(text) {
