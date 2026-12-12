@@ -156,9 +156,20 @@
     /* Leaflet Map */
     #krbMap { height: 560px; width: 100%; border-radius: 10px; border: 1px solid var(--border); }
 
-    /* Citizen Phone Mockup */
-    .citizen-grid { display: grid; grid-template-columns: 390px 390px 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 1200px) { .citizen-grid { grid-template-columns: 1fr; } }
+    /* Citizen Channel + InaTEWS Detail Grid */
+    .citizen-grid { display: grid; grid-template-columns: 390px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1120px) { .citizen-grid { grid-template-columns: 1fr; } }
+    .inatews-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .inatews-strip { grid-template-columns: 1fr; } }
+    .inatews-metric-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .inatews-metric-val { font-size: 14px; color: var(--ink); font-weight: 800; margin-top: 2px; }
+    #detailMap { height: 280px; width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .scale-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+    .scale-pill { font-size: 10px; font-weight: 800; text-align: center; padding: 4px 2px; border-radius: 4px; }
     .phone {
       background: var(--wa-bg); border: 4px solid #1E293B; border-radius: 24px;
       overflow: hidden; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
@@ -207,7 +218,7 @@
       <button class="nav-tab active" onclick="switchTab('cc', this)">Pemantauan VAR &amp; Agen</button>
       <button class="nav-tab" onclick="switchTab('dist', this)">Distribusi &amp; SMS 2G</button>
       <button class="nav-tab" onclick="switchTab('map', this)">Peta Zona KRB (Leaflet)</button>
-      <button class="nav-tab" onclick="switchTab('citizen', this)">Simulasi Warga &amp; Registrasi</button>
+      <button class="nav-tab" onclick="switchTab('citizen', this)">Saluran WA &amp; Portal Artikel (ala InaTEWS)</button>
     </nav>
     <div class="sim-pill" id="modeBadge">[DATA SIMULASI DEMO - VAR PVMBG]</div>
   </header>
@@ -390,107 +401,147 @@
       </div>
     </section>
 
-    <!-- TAB 4: SIMULASI WARGA (CHAT 2 ARAH + ARTIKEL + REGISTRASI) -->
+    <!-- TAB 4: SALURAN WA (ALA BMKG) -> PORTAL ARTIKEL & PETA DETAIL (ALA INATEWS) -->
     <section id="view-citizen" class="view">
       <div class="citizen-grid">
-        <!-- Phone 1: 2-Way Chat & SMS 2G -->
+        <!-- Left: 1-Way WhatsApp Channel Feed (BMKG Style) -->
         <div class="phone">
           <div class="phone-top">
             <img src="/static/logo-siaga-magma.svg" alt="Logo SIAGA MAGMA" class="sm-logo" style="width:36px;height:36px;" />
-            <div>
-              <div style="font-weight:700;font-size:14px;">SIAGA MAGMA (Bot Independen)</div>
-              <div style="font-size:11px;color:#CCFBF1;">Sumber: MAGMA Indonesia, PVMBG (Non-Resmi)</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:14px;">SIAGA MAGMA (Saluran)</div>
+              <div style="font-size:11px;color:#CCFBF1;">Saluran Independen | 12,4 rb pengikut</div>
             </div>
+            <span style="background:rgba(255,255,255,0.18);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:700;">IKUTI</span>
           </div>
-          <div class="phone-chat" id="chatStream">
+          <div class="phone-chat" style="max-height:600px;">
+            <div style="align-self:center;background:#FFF;border:1px solid #CBD5E1;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;color:#475569;">
+              Hari Ini &bull; Sumber: MAGMA Indonesia, PVMBG (Non-Resmi)
+            </div>
+            <!-- Broadcast Post 1 (Latest 14:20 WITA) -->
             <div class="bubble-bot">
-              <div style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;">
+              <div style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
                 <span>SIAGA LEVEL III : G. LEWOTOBI</span><span>14:20</span>
               </div>
-              <div id="waAlertBody" style="white-space:pre-line;"></div>
-            </div>
-            <div class="bubble-user">
-              <strong>Lokasi Saya Dikirim (GPS)</strong><br />-8.5621, 122.7483 (Desa Klatanlo)
-            </div>
-            <div class="bubble-bot" style="border-color:var(--lv4);">
-              <div style="background:var(--lv4);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:6px;">
-                POSISI ANDA: 4.6 KM DARI KAWAH (ZONA BAHAYA)
+              <!-- Auto-Generated Hazard Poster (ShakeMap-style) -->
+              <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px;margin-bottom:8px;">
+                <div style="font-size:10px;font-weight:800;color:#0F172A;margin-bottom:6px;">POSTER AREA BAHAYA OTOMATIS (MAGMA INDONESIA, PVMBG)</div>
+                <svg viewBox="0 0 300 104" style="width:100%;height:auto;background:#FFF;border:1px solid #E2E8F0;border-radius:6px;display:block;">
+                  <circle cx="150" cy="52" r="44" fill="#EAF9E8" stroke="#46B538" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <circle cx="150" cy="52" r="33" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <circle cx="150" cy="52" r="22" fill="rgba(220,38,38,0.32)" stroke="#DC2626" stroke-width="1.5"/>
+                  <polygon points="150,44 143,57 157,57" fill="#9A3412"/>
+                  <circle cx="64" cy="42" r="4.5" fill="#2B7A21" stroke="#FFF" stroke-width="1.5"/>
+                  <text x="20" y="32" font-size="9" font-weight="700" fill="#166534">Posko Boru</text>
+                  <circle cx="122" cy="68" r="4.5" fill="#DC2626" stroke="#FFF" stroke-width="1.5"/>
+                  <text x="32" y="76" font-size="9" font-weight="700" fill="#991B1B">Klatanlo 4.6km</text>
+                  <text x="204" y="55" font-size="9" font-weight="700" fill="#9A3412">Bahaya 5-6 km</text>
+                </svg>
+                <div class="scale-row">
+                  <div class="scale-pill" style="background:#46B538;color:#0F172A;">I NORMAL</div>
+                  <div class="scale-pill" style="background:#FACC15;color:#0F172A;">II WASPADA</div>
+                  <div class="scale-pill" style="background:#F48C56;color:#0F172A;">III SIAGA</div>
+                  <div class="scale-pill" style="background:#DC2626;color:#FFF;">IV AWAS</div>
+                </div>
               </div>
-              Lokasi Anda masuk area bahaya awan panas (radius 6 km). Segera mengungsi lewat jalur aman ke Posko SDK Kemiri / Desa Boru (7.2 km).
+              <div id="waAlertBody" style="white-space:pre-line;margin-bottom:8px;"></div>
+              <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
+                <a href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;text-decoration:underline;">https://siaga-magma.id/artikel/lewotobi-1420</a>
+                <div style="font-weight:700;color:#0F172A;margin-top:2px;">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</div>
+              </div>
+              <button class="btn btn-sec" style="width:100%;background:#FFF7ED;border-color:#FB923C;color:#9A3412;padding:8px;font-size:12px;" onclick="focusDetailPortal()">
+                Buka Artikel Mitigasi &amp; Peta Detail -&gt;
+              </button>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#475569;">
+                <span>Diteruskan 1,2 rb kali</span>
+                <a href="#" onclick="shareToGroup();return false;" style="color:#075E54;font-weight:700;text-decoration:none;">Bagikan ke Grup -&gt;</a>
+              </div>
+            </div>
+            <!-- Broadcast Post 2 (08:00 WITA) -->
+            <div class="bubble-bot">
+              <div style="font-size:11px;font-weight:800;color:var(--lv3-cta);">UPDATE 08:00 WITA | LEVEL III (SIAGA)</div>
+              <div style="margin:4px 0;color:#334155;">Kolom abu teramati 600 m ke Barat Daya. Warga jarak 5-6 km tetap siaga masker dan pantau saluran ini.</div>
+              <a href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;">https://siaga-magma.id/artikel/lewotobi-0800</a>
             </div>
           </div>
-          <div class="quick-chips">
-            <button class="chip" onclick="sendQuickChat('Di desa mulai hujan abu tipis, aman mengungsi naik motor?')">Hujan abu &amp; motor?</button>
-            <button class="chip" onclick="sendQuickChat('Dimana posko aman terdekat?')">Rute posko aman?</button>
-            <button class="chip" onclick="sendQuickChat('Jam berapa gunung akan meletus?')">Uji Guardrail: Kapan meletus?</button>
-          </div>
-          <div class="chat-input-bar">
-            <input id="chatInput" placeholder="Tanya panduan mitigasi..." onkeydown="if(event.key==='Enter') sendChat()" />
-            <button class="btn btn-green" style="padding:8px 12px;" onclick="sendChat()">Kirim</button>
-          </div>
+          <!-- Bottom SMS 2G Roadmap / Failover Drawer -->
           <div style="background:#FFF7ED;border-top:1px solid #FB923C;padding:10px 12px;">
-            <div style="font-size:11px;font-weight:800;color:#9A3412;margin-bottom:4px;">CADANGAN OTOMATIS: SMS 2G (TANPA INTERNET)</div>
+            <div style="font-size:11px;font-weight:800;color:#9A3412;margin-bottom:4px;">CADANGAN TANPA INTERNET: SMS 2G (ROADMAP)</div>
             <div class="sms-box" id="waSmsDrawer" style="font-size:11px;"></div>
           </div>
         </div>
 
-        <!-- Phone 2: Scrollable Mitigation Article + Offline Save -->
-        <div class="phone article-phone">
-          <div style="background:#FFF;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:13px;">Artikel Bahaya &amp; Mitigasi</strong>
-            <span class="badge b-orange">SCROLLABLE</span>
-          </div>
-          <div style="background:var(--lv3-cta);color:#FFF;padding:10px 14px;">
-            <div style="font-weight:800;font-size:12px;">STATUS LEVEL III (SIAGA) - G. LEWOTOBI LAKI-LAKI</div>
-            <div style="font-size:11px;color:#FFEDD5;">Sumber: MAGMA Indonesia, PVMBG (14:20 WITA) | Bukan kanal resmi</div>
-          </div>
-          <div class="article-scroll" id="articleCards"></div>
-          <div style="background:#FFF;border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px;">
-            <button class="btn btn-sec" style="flex:1;padding:8px;" onclick="saveOfflineArticle()">Simpan Offline</button>
-            <button class="btn btn-cta" style="flex:1;padding:8px;" onclick="switchTab('map', document.querySelectorAll('.nav-tab')[2])">Rute Posko</button>
-          </div>
-        </div>
+        <!-- Right: InaTEWS-Style Web Detail Portal (Map + Telemetry + Full AI Mitigation Article + SMS Registration) -->
+        <div id="portalDetail">
+          <div class="card" style="border-top:4px solid var(--lv3-cta);">
+            <div class="card-head">
+              <div>
+                <span class="badge b-orange">PORTAL DETAIL ARTIKEL &amp; PETA (ALA INATEWS)</span>
+                <h2 style="margin:6px 0 2px;font-size:20px;" id="portalHeadline">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</h2>
+                <div style="font-size:12px;color:#475569;">Sumber: <strong>MAGMA Indonesia, PVMBG</strong> | Aplikasi independen, bukan kanal peringatan resmi PVMBG.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sec" style="padding:8px 12px;font-size:12px;" onclick="saveOfflineArticle()">Simpan Offline</button>
+                <button class="btn btn-green" style="padding:8px 12px;font-size:12px;" onclick="shareToGroup()">Salin Ringkasan WA</button>
+              </div>
+            </div>
 
-        <!-- Form: Registrasi Warga & Cek Zona GPS -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Daftar Notifikasi Siaga Sesuai Desa Anda</h2>
-            <span class="badge b-blue">APLIKASI INDEPENDEN</span>
+            <!-- Interactive Mini Hero Map (Leaflet + OpenStreetMap) -->
+            <div id="detailMap"></div>
+
+            <!-- 3-Column InaTEWS-Style Telemetry Strip -->
+            <div class="inatews-strip">
+              <div>
+                <div class="inatews-metric-lbl">Waktu Rilis PVMBG</div>
+                <div class="inatews-metric-val" id="detWaktu">2026-12-12 14:20 WITA</div>
+              </div>
+              <div>
+                <div class="inatews-metric-lbl">Koordinat Puncak</div>
+                <div class="inatews-metric-val" id="detKoord">-8.5389, 122.7750</div>
+              </div>
+              <div>
+                <div class="inatews-metric-lbl">Area Bahaya Resmi</div>
+                <div class="inatews-metric-val" style="color:var(--lv3-cta);" id="detRadius">5.0 km &amp; Sektoral 6.0 km BD-TL</div>
+              </div>
+            </div>
+
+            <!-- Full Agentic AI Mitigation Article Cards -->
+            <div id="articleCards" style="display:grid;gap:12px;"></div>
           </div>
-          <div style="display:grid;gap:10px;">
-            <div>
-              <label style="font-size:12px;font-weight:700;">1. Lokasi Desa / Koordinat GPS</label>
-              <input id="regDesa" value="Desa Klatanlo, Kec. Wulanggitang, Flores Timur" style="margin-top:4px;" />
-              <div style="display:flex;gap:8px;margin-top:6px;">
-                <input id="regLat" value="-8.5621" />
-                <input id="regLon" value="122.7483" />
-                <button class="btn btn-sec" style="white-space:nowrap;" onclick="checkGpsZone()">Cek Zona</button>
+
+          <!-- Compact SMS 2G & GPS Zone Registration Card (Roadmap) -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Cek Zona Bahaya GPS &amp; Daftar Cadangan SMS 2G (Roadmap)</h2>
+              <span class="badge b-blue">TANPA INTERNET</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label style="font-size:12px;font-weight:700;">Desa &amp; Koordinat GPS</label>
+                <input id="regDesa" value="Desa Klatanlo, Kec. Wulanggitang, Flores Timur" style="margin-top:4px;margin-bottom:6px;" />
+                <div style="display:flex;gap:6px;">
+                  <input id="regLat" value="-8.5621" />
+                  <input id="regLon" value="122.7483" />
+                  <button class="btn btn-sec" style="white-space:nowrap;" onclick="checkGpsZone()">Cek</button>
+                </div>
               </div>
-              <div id="geoResultBox" style="margin-top:8px;background:var(--lv3);border:1px solid var(--lv3-cta);padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;">
-                Status Lokasi: 4.6 km dari kawah (Zona Bahaya Tinggi - Wajib Siaga)
+              <div>
+                <label style="font-size:12px;font-weight:700;">Nomor HP untuk Cadangan SMS 2G</label>
+                <input id="regPhone" value="0812-3456-7890" style="margin-top:4px;margin-bottom:6px;" />
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <select id="regRole" style="flex:1;">
+                    <option value="Warga Desa">Warga Desa</option>
+                    <option value="Perangkat / Relawan">Perangkat / Relawan</option>
+                  </select>
+                  <input id="regSms" type="checkbox" checked style="display:none;" />
+                  <button class="btn btn-cta" style="width:auto;padding:9px 14px;" onclick="registerCitizen()">Aktifkan SMS 2G</button>
+                </div>
               </div>
             </div>
-            <div>
-              <label style="font-size:12px;font-weight:700;">2. Nomor HP Aktif (Web PWA / WA / SMS 2G)</label>
-              <input id="regPhone" value="0812-3456-7890" style="margin-top:4px;" />
+            <div id="geoResultBox" style="margin-top:10px;background:var(--lv3);border:1px solid var(--lv3-cta);padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;">
+              Status Lokasi: 4.6 km dari kawah (Zona Bahaya Tinggi - Wajib Siaga)
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;border:1px solid var(--border);padding:8px 12px;border-radius:8px;">
-              <span style="font-size:12px;font-weight:600;">Aktifkan SMS 2G Otomatis jika internet gagal</span>
-              <input id="regSms" type="checkbox" checked style="width:auto;" />
-            </div>
-            <div>
-              <label style="font-size:12px;font-weight:700;">3. Kategori Penerima</label>
-              <select id="regRole" style="margin-top:4px;">
-                <option value="Warga Desa">Warga Desa</option>
-                <option value="Perangkat / Relawan">Perangkat / Relawan</option>
-              </select>
-            </div>
-            <button class="btn btn-cta" onclick="registerCitizen()">Aktifkan Peringatan Dini Sekarang</button>
-            <div id="regStatusMsg" style="font-size:12px;"></div>
-            <div style="background:#EFF6FF;border:1px solid #93C5FD;padding:10px;border-radius:8px;font-size:11px;color:#1E293B;">
-              <strong style="color:#1E3A8A;">ATRIBUSI SUMBER &amp; DISCLAIMER (OPEN SOURCE):</strong><br />
-              Sumber: MAGMA Indonesia, PVMBG. Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG &amp; tidak memprediksi jam letusan.
-            </div>
+            <div id="regStatusMsg" style="margin-top:8px;font-size:12px;"></div>
           </div>
         </div>
       </div>
@@ -503,6 +554,7 @@
   <script>
     let STATE = null;
     let LEAFLET_MAP = null;
+    let DETAIL_MAP = null;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -518,6 +570,36 @@
       document.getElementById('view-' + id).classList.add('active');
       if (btn) btn.classList.add('active');
       if (id === 'map') setTimeout(initKrbMap, 80);
+      if (id === 'citizen') setTimeout(initDetailMap, 80);
+    }
+
+    function initDetailMap() {
+      if (!STATE) return;
+      if (DETAIL_MAP) { DETAIL_MAP.invalidateSize(); return; }
+      const k = STATE.var.koordinat;
+      DETAIL_MAP = L.map('detailMap').setView([k.lat, k.lon], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
+      }).addTo(DETAIL_MAP);
+      L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.22, dashArray: '5,4' }).addTo(DETAIL_MAP);
+      L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.2, dashArray: '5,4' }).addTo(DETAIL_MAP);
+      L.circle([k.lat, k.lon], { radius: 5000, color: '#DC2626', fillColor: '#DC2626', fillOpacity: 0.28 }).addTo(DETAIL_MAP);
+      L.circleMarker([k.lat, k.lon], { radius: 7, color: '#FFF', fillColor: '#9A3412', fillOpacity: 1, weight: 2 })
+        .addTo(DETAIL_MAP).bindPopup(`<strong>${STATE.var.gunung}</strong><br />${STATE.var.level_aktivitas}`);
+    }
+
+    function focusDetailPortal() {
+      document.getElementById('portalDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Membuka halaman detail artikel & peta interaktif (ala InaTEWS)...');
+    }
+
+    function shareToGroup() {
+      if (!STATE) return;
+      const out = STATE.stage3_fact_checker.output_terverifikasi;
+      const txt = `${out.pesan_5_detik}\nBaca artikel lengkap: https://siaga-magma.id/artikel/lewotobi-1420\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast('Ringkasan peringatan & tautan artikel disalin — siap diteruskan ke Grup WA Desa!');
     }
 
     async function loadDashboard() {
