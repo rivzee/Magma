@@ -71,7 +71,19 @@ Magma/
 └── .gitignore                 # Mengecualikan file video lokal, .env, dan cache build
 ```
 
-### Cara Membuka Prototipe Interaktif
+### Cara Menjalankan Aplikasi Web Open Source (Lokal)
+1. Salin `.env.example` menjadi `.env` (biarkan `MAGMA_MODE=demo` untuk uji langsung, atau isi `MAGMA_APP_ID` & `MAGMA_SECRET_KEY` untuk mode `live`).
+2. Pasang dependensi open source:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Jalankan server FastAPI:
+   ```bash
+   uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+4. Buka `http://127.0.0.1:8000` di browser (atau `/docs` untuk dokumentasi OpenAPI/Swagger).
+
+### Cara Membuka Prototipe Desain FigCraft
 1. **Langsung di Browser (Tanpa Instalasi):** Buka file `exports/prototype-demo.html` menggunakan Chrome/Edge/Firefox.
 2. **Di FigCraft Desktop:** Buka file `magma-siaga.figcraft`, lalu klik tombol **Present** (`Ctrl + Alt + Enter`) untuk mencoba 37 interaksi prototipe (*Demo 1: Operator BPBD* & *Demo 2: Warga ke Artikel Mitigasi*).
 

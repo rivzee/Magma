@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIAGA MAGMA — Aplikasi Independen Siaga Gunung Api (Open Source)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --border: #CBD5E1;
+      --ink: #0F172A;
+      --muted: #475569;
+      --lv1: #46B538;
+      --lv1-dark: #2B7A21;
+      --lv2: #FACC15;
+      --lv3: #F48C56;
+      --lv3-cta: #C2410C;
+      --lv4: #DC2626;
+      --wa-top: #075E54;
+      --wa-bg: #ECE5DD;
+      --wa-green: #DCF8C6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .sm-logo {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #0F172A; border: 2.5px solid var(--lv3);
+      color: #FFF; font-weight: 800; font-size: 14px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-tab {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); font-weight: 600; font-size: 13px;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    }
+    .nav-tab.active {
+      background: #FFF7ED; border-color: var(--lv3-cta); color: var(--lv3-cta);
+    }
+    .sim-pill {
+      background: #EFF6FF; border: 1px solid #93C5FD; color: #1E3A8A;
+      font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+    }
+    /* Alert Strip */
+    .alert-strip {
+      background: #FFF7ED; border-bottom: 1px solid #FDBA74;
+      padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px; font-size: 13px;
+    }
+    .level-pill {
+      background: var(--lv3); border: 1px solid var(--lv3-cta); color: #0F172A;
+      font-weight: 800; font-size: 12px; padding: 4px 12px; border-radius: 8px;
+    }
+    /* Mandatory Pasal 8.1 Attribution Bar */
+    .disclaimer-bar {
+      background: #0F172A; color: #E2E8F0;
+      padding: 8px 24px; font-size: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    .disclaimer-bar strong { color: #FDBA74; }
+
+    /* Main Container */
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px 40px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid-3 { display: grid; grid-template-columns: 340px 1fr 370px; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    @media (max-width: 1120px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .card-title { font-weight: 700; font-size: 15px; margin: 0; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 8px;
+    }
+    .b-green { background: var(--lv1); color: #0F172A; border: 1px solid #2F8524; }
+    .b-orange { background: var(--lv3); color: #0F172A; border: 1px solid var(--lv3-cta); }
+    .b-red { background: var(--lv4); color: #FFFFFF; border: 1px solid #991B1B; }
+    .b-blue { background: #EFF6FF; color: #1E3A8A; border: 1px solid #93C5FD; }
+
+    .kv-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      background: var(--surface-soft); border: 1px solid #E2E8F0;
+      border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 12px;
+    }
+    .kv-k { font-family: "Liberation Mono", Consolas, monospace; color: var(--muted); }
+    .kv-v { font-family: "Liberation Mono", Consolas, monospace; font-weight: 700; text-align: right; }
+
+    .flow-bar {
+      background: #EFF6FF; border: 1px solid #93C5FD; color: #1E3A8A;
+      font-size: 11px; font-weight: 700; text-align: center;
+      padding: 6px 10px; border-radius: 8px; margin: 8px 0 12px;
+    }
+    .flow-bar.green { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      background: #F1F5F9; color: var(--muted); text-align: left;
+      padding: 9px 10px; border-bottom: 1px solid var(--border); font-weight: 700;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
+    tr.failover-row { background: #FEF2F2; }
+
+    .btn {
+      border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 700;
+      font-size: 13px; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px;
+    }
+    .btn-cta { background: var(--lv3-cta); color: #FFF; width: 100%; }
+    .btn-cta:hover { background: #9A3412; }
+    .btn-sec { background: #FFF; color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: var(--lv4); color: #FFF; }
+    .btn-green { background: var(--lv1-dark); color: #FFF; }
+
+    .sms-box {
+      font-family: "Liberation Mono", Consolas, monospace; font-size: 12px;
+      background: #FFF7ED; border: 1px solid #FB923C; border-radius: 8px;
+      padding: 10px 12px; color: #0F172A;
+    }
+    input, select {
+      width: 100%; padding: 9px 12px; border: 1px solid #94A3B8;
+      border-radius: 8px; font-size: 13px; font-family: inherit;
+    }
+    /* Leaflet Map */
+    #krbMap { height: 560px; width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+
+    /* Citizen Phone Mockup */
+    .citizen-grid { display: grid; grid-template-columns: 390px 390px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1200px) { .citizen-grid { grid-template-columns: 1fr; } }
+    .phone {
+      background: var(--wa-bg); border: 4px solid #1E293B; border-radius: 24px;
+      overflow: hidden; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    .phone-top {
+      background: var(--wa-top); color: #FFF; padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .phone-chat {
+      padding: 12px; max-height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .bubble-bot {
+      background: #FFF; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 12px;
+    }
+    .bubble-user {
+      background: var(--wa-green); border: 1px solid #86EFAC; border-radius: 12px;
+      padding: 8px 12px; font-size: 12px; align-self: flex-end; max-width: 85%;
+    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px; background: #F1F5F9; border-top: 1px solid var(--border); }
+    .chip {
+      font-size: 11px; background: #FFF; border: 1px solid #94A3B8; border-radius: 99px;
+      padding: 4px 10px; cursor: pointer;
+    }
+    .chat-input-bar {
+      display: flex; gap: 8px; padding: 10px 12px; background: #F1F5F9; border-top: 1px solid var(--border);
+    }
+    .article-phone { background: #F8FAFC; }
+    .article-scroll { max-height: 540px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0F172A; color: #FFF;
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: none; z-index: 999; max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="sm-logo">SM</div>
+      <div>
+        <div class="brand-title">SIAGA MAGMA</div>
+        <div class="brand-sub">Aplikasi Independen Open Source | Sumber: MAGMA Indonesia, PVMBG</div>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('cc', this)">Pemantauan VAR &amp; Agen</button>
+      <button class="nav-tab" onclick="switchTab('dist', this)">Distribusi &amp; SMS 2G</button>
+      <button class="nav-tab" onclick="switchTab('map', this)">Peta Zona KRB (Leaflet)</button>
+      <button class="nav-tab" onclick="switchTab('citizen', this)">Simulasi Warga &amp; Registrasi</button>
+    </nav>
+    <div class="sim-pill" id="modeBadge">[DATA SIMULASI DEMO - VAR PVMBG]</div>
+  </header>
+
+  <div class="alert-strip">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
+      <strong id="topVolcano">G. Lewotobi Laki-laki (Flores Timur, NTT)</strong>
+      <span style="font-family:Consolas,monospace;color:#475569;" id="topCoords">-8.5389, 122.7750</span>
+    </div>
+    <div style="color:#9A3412;font-weight:700;" id="topRilis">Rilis: 2026-12-12 14:20 WITA | Steril 5.0 km &amp; Sektoral 6.0 km BD-TL</div>
+  </div>
+
+  <div class="disclaimer-bar">
+    <span><strong>Sumber:</strong> MAGMA Indonesia, PVMBG | <span id="cacheInfo">Cache aktif</span></span>
+    <span><strong>Disclaimer (Pasal 8.1):</strong> Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG &amp; tidak memprediksi jam letusan.</span>
+  </div>
+
+  <main class="container">
+    <!-- TAB 1: COMMAND CENTER -->
+    <section id="view-cc" class="view active">
+      <div class="grid-3">
+        <!-- Col 1: Input API MAGMA -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">1. Input API MAGMA (Backend Proxy)</h2>
+              <span class="badge b-green">CACHE AKTIF</span>
+            </div>
+            <div id="varKvList"></div>
+            <div style="font-size:11px;color:#475569;margin-top:8px;">
+              Kredensial App ID &amp; Secret Key tersimpan khusus di <code>.env</code> server (Pasal 2.5-2.6). Polling dibatasi &gt;= 10 detik.
+            </div>
+          </div>
+          <div class="card" style="background:#EFF6FF;border-color:#93C5FD;">
+            <strong style="font-size:12px;color:#1E3A8A;">ATRIBUSI WAJIB (PASAL 8.1)</strong>
+            <p style="font-size:12px;margin:6px 0 0;color:#1E293B;">
+              Sumber: <strong>MAGMA Indonesia, PVMBG</strong>. Aplikasi ini bersifat independen, bukan kanal peringatan resmi PVMBG, dan tidak memprediksi jam letusan.
+            </p>
+          </div>
+        </div>
+
+        <!-- Col 2: 3-Stage Agentic Pipeline -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">01. Watcher &amp; Geo-Parser Agent</h2>
+              <span class="badge b-blue">SELESAI 0.4 DTK</span>
+            </div>
+            <p style="font-size:13px;margin:0;color:#334155;">
+              Mendeteksi pembaruan status Level III (Siaga) dan menghitung jarak Haversine kawah ke 6 desa sekitar KRB III &amp; II.
+            </p>
+          </div>
+          <div class="flow-bar">ALUR 01 -&gt; 02 : Payload JSON MAGMA + Daftar Desa KRB III</div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">02. Geo-RAG Mitigation Writer Agent</h2>
+              <span class="badge b-blue" id="writerEngine">OPEN SOURCE ENGINE</span>
+            </div>
+            <p style="font-size:13px;margin:0;color:#334155;">
+              Menyusun Pesan Siaga 5 Detik (bahasa awam), SMS 2G (GSM-7 &lt;= 160 karakter), dan Artikel Edukasi Mitigasi berbasis SOP PVMBG.
+            </p>
+          </div>
+          <div class="flow-bar green">ALUR 02 -&gt; 03 : Uji Silang Draf AI vs Angka Resmi PVMBG</div>
+          <div class="card" style="border-color:var(--lv1);">
+            <div class="card-head">
+              <h2 class="card-title">03. Fact-Checker Validator Agent</h2>
+              <span class="badge b-green" id="fcBadge">LULUS 4/4 PARAMETER</span>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Parameter</th><th>JSON MAGMA</th><th>Draf AI</th><th>Status</th></tr>
+              </thead>
+              <tbody id="fcTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card" style="background:#FFF7ED;border-color:#FDBA74;">
+            <strong style="font-size:12px;color:#9A3412;">Protokol Proteksi Kegagalan (Deterministic Fallback)</strong>
+            <p style="font-size:12px;margin:4px 0 0;color:#334155;">
+              Jika ditemukan selisih radius, status, arah sektoral, atau klaim jam letusan, sistem otomatis membatalkan teks AI dan memakai Template Baku PVMBG.
+            </p>
+          </div>
+        </div>
+
+        <!-- Col 3: Operator Auth & Broadcast -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">3. Kontrol Siaran Operator (Auth Pasal 7.1)</h2>
+              <span class="badge b-green">SIAP SIAR</span>
+            </div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Token Operator BPBD (<code>X-Operator-Token</code>)</label>
+            <input id="opTokenInput" type="password" value="siaga-demo-operator-2026" style="margin-bottom:10px;" />
+            <div style="font-size:11px;color:#475569;margin-bottom:12px;">
+              Ubah token untuk menguji proteksi <code>401 Unauthorized</code> pada endpoint administrasi.
+            </div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Payload SMS Cadangan 2G (GSM-7):</div>
+            <div class="sms-box" id="ccSmsPreview">Memuat payload SMS...</div>
+            <div style="font-size:11px;color:#475569;margin:6px 0 12px;" id="ccSmsLen">-</div>
+            <button class="btn btn-cta" onclick="triggerBroadcast()">Kirim Siaran Darurat Terverifikasi</button>
+            <div id="broadcastResult" style="margin-top:10px;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DISTRIBUSI & AUTO-FAILOVER SMS 2G -->
+    <section id="view-dist" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Log Distribusi Peringatan Per Desa</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sec" style="padding:6px 10px;font-size:12px;" onclick="filterVillages('all')">Semua (6)</button>
+              <button class="btn" style="padding:6px 10px;font-size:12px;background:var(--lv3);color:#0F172A;" onclick="filterVillages('krb3')">KRB III</button>
+              <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" onclick="filterVillages('sms')">Failover SMS 2G</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Desa / Kecamatan</th><th>Zona &amp; Jarak</th><th>Saluran Aktif</th><th>Status Pengiriman</th></tr>
+            </thead>
+            <tbody id="villageTableBody"></tbody>
+          </table>
+        </div>
+        <div>
+          <div class="card" style="border-color:var(--lv4);">
+            <div class="card-head">
+              <h2 class="card-title">Auto-Failover Gateway SMS 2G</h2>
+              <span class="badge b-red">BTS GANGGUAN: 2 DESA</span>
+            </div>
+            <p style="font-size:13px;color:#334155;">
+              Desa Klatanlo (4.6 km) dan Desa Hokeng Jaya (4.9 km) mengalami timeout jaringan data &gt; 120 detik. Adapter open-source <strong>Gammu / Jasmin SMS 2G</strong> mengambil alih secara otomatis.
+            </p>
+            <button class="btn btn-danger" style="width:100%;" onclick="triggerResendSms()">Kirim Ulang Gagal SMS 2G (Butuh Token Operator)</button>
+            <div id="resendSmsResult" style="margin-top:10px;font-size:12px;"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:8px;">Adapter Notifikasi Open Source (Pasal 10.5)</h2>
+            <div class="kv-row"><span class="kv-k">Web Chat PWA + VAPID</span><span class="badge b-green">AKTIF (MIT)</span></div>
+            <div class="kv-row"><span class="kv-k">Matrix / Element Bot</span><span class="badge b-blue">SIAP (Apache-2.0)</span></div>
+            <div class="kv-row"><span class="kv-k">ntfy.sh Push Alert</span><span class="badge b-blue">SIAP (Apache-2.0)</span></div>
+            <div class="kv-row"><span class="kv-k">Gammu SMS 2G Gateway</span><span class="badge b-green">AKTIF (GPL-2.0)</span></div>
+            <div class="kv-row"><span class="kv-k">Evolution API (Opsi WA)</span><span class="badge b-orange">OPSIONAL (Apache-2.0)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PETA ZONA KRB (LEAFLET + OPENSTREETMAP) -->
+    <section id="view-map" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Peta Operasional Zona KRB (Leaflet.js + OpenStreetMap)</h2>
+            <span class="badge b-green">OPEN SOURCE MAP</span>
+          </div>
+          <div id="krbMap"></div>
+          <div style="font-size:11px;color:#475569;margin-top:8px;">
+            Legenda Warna BPPTKG: <strong>Hijau</strong> KRB I (8 km) | <strong>Kuning</strong> KRB II (6.5 km) | <strong>Oranye</strong> Sektoral 6 km BD-TL | <strong>Merah</strong> Steril 5 km | <strong>Garis Hijau</strong> Rute Evakuasi ke Posko Boru.
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">Skala 4 Tingkat Aktivitas PVMBG / BPPTKG</h2>
+            <div style="display:grid;gap:8px;">
+              <div style="background:#46B538;color:#0F172A;padding:10px 12px;border-radius:10px;font-weight:700;font-size:12px;">I &mdash; LEVEL I (NORMAL): Aktivitas dasar, pemantauan rutin.</div>
+              <div style="background:#FACC15;color:#0F172A;padding:10px 12px;border-radius:10px;font-weight:700;font-size:12px;">II &mdash; LEVEL II (WASPADA): Peningkatan aktivitas seismik &amp; visual.</div>
+              <div style="background:#F48C56;color:#0F172A;padding:10px 12px;border-radius:10px;font-weight:700;font-size:12px;">III &mdash; LEVEL III (SIAGA): Potensi erupsi, kosongkan area bahaya 5-6 km.</div>
+              <div style="background:#DC2626;color:#FFFFFF;padding:10px 12px;border-radius:10px;font-weight:700;font-size:12px;">IV &mdash; LEVEL IV (AWAS): Erupsi berlangsung / ancaman kritis.</div>
+            </div>
+          </div>
+          <div class="card" style="border-color:var(--lv4);background:#FEF2F2;">
+            <strong style="color:#991B1B;">Titik Prioritas: Desa Klatanlo (4.6 km BD)</strong>
+            <p style="font-size:12px;color:#1E293B;margin:6px 0 0;">
+              Masuk irisan sektoral 6 km. Status BTS internet terganggu -&gt; dialihkan otomatis ke jalur SMS 2G. Rute evakuasi aman menuju Posko SDK Kemiri / Desa Boru (7.2 km).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SIMULASI WARGA (CHAT 2 ARAH + ARTIKEL + REGISTRASI) -->
+    <section id="view-citizen" class="view">
+      <div class="citizen-grid">
+        <!-- Phone 1: 2-Way Chat & SMS 2G -->
+        <div class="phone">
+          <div class="phone-top">
+            <div class="sm-logo" style="width:34px;height:34px;font-size:12px;">SM</div>
+            <div>
+              <div style="font-weight:700;font-size:14px;">SIAGA MAGMA (Bot Independen)</div>
+              <div style="font-size:11px;color:#CCFBF1;">Sumber: MAGMA Indonesia, PVMBG (Non-Resmi)</div>
+            </div>
+          </div>
+          <div class="phone-chat" id="chatStream">
+            <div class="bubble-bot">
+              <div style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;">
+                <span>SIAGA LEVEL III : G. LEWOTOBI</span><span>14:20</span>
+              </div>
+              <div id="waAlertBody" style="white-space:pre-line;"></div>
+            </div>
+            <div class="bubble-user">
+              <strong>Lokasi Saya Dikirim (GPS)</strong><br />-8.5621, 122.7483 (Desa Klatanlo)
+            </div>
+            <div class="bubble-bot" style="border-color:var(--lv4);">
+              <div style="background:var(--lv4);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:6px;">
+                POSISI ANDA: 4.6 KM DARI KAWAH (ZONA BAHAYA)
+              </div>
+              Lokasi Anda masuk area bahaya awan panas (radius 6 km). Segera mengungsi lewat jalur aman ke Posko SDK Kemiri / Desa Boru (7.2 km).
+            </div>
+          </div>
+          <div class="quick-chips">
+            <button class="chip" onclick="sendQuickChat('Di desa mulai hujan abu tipis, aman mengungsi naik motor?')">Hujan abu &amp; motor?</button>
+            <button class="chip" onclick="sendQuickChat('Dimana posko aman terdekat?')">Rute posko aman?</button>
+            <button class="chip" onclick="sendQuickChat('Jam berapa gunung akan meletus?')">Uji Guardrail: Kapan meletus?</button>
+          </div>
+          <div class="chat-input-bar">
+            <input id="chatInput" placeholder="Tanya panduan mitigasi..." onkeydown="if(event.key==='Enter') sendChat()" />
+            <button class="btn btn-green" style="padding:8px 12px;" onclick="sendChat()">Kirim</button>
+          </div>
+          <div style="background:#FFF7ED;border-top:1px solid #FB923C;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:800;color:#9A3412;margin-bottom:4px;">CADANGAN OTOMATIS: SMS 2G (TANPA INTERNET)</div>
+            <div class="sms-box" id="waSmsDrawer" style="font-size:11px;"></div>
+          </div>
+        </div>
+
+        <!-- Phone 2: Scrollable Mitigation Article + Offline Save -->
+        <div class="phone article-phone">
+          <div style="background:#FFF;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">Artikel Bahaya &amp; Mitigasi</strong>
+            <span class="badge b-orange">SCROLLABLE</span>
+          </div>
+          <div style="background:var(--lv3-cta);color:#FFF;padding:10px 14px;">
+            <div style="font-weight:800;font-size:12px;">STATUS LEVEL III (SIAGA) - G. LEWOTOBI LAKI-LAKI</div>
+            <div style="font-size:11px;color:#FFEDD5;">Sumber: MAGMA Indonesia, PVMBG (14:20 WITA) | Bukan kanal resmi</div>
+          </div>
+          <div class="article-scroll" id="articleCards"></div>
+          <div style="background:#FFF;border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px;">
+            <button class="btn btn-sec" style="flex:1;padding:8px;" onclick="saveOfflineArticle()">Simpan Offline</button>
+            <button class="btn btn-cta" style="flex:1;padding:8px;" onclick="switchTab('map', document.querySelectorAll('.nav-tab')[2])">Rute Posko</button>
+          </div>
+        </div>
+
+        <!-- Form: Registrasi Warga & Cek Zona GPS -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Daftar Notifikasi Siaga Sesuai Desa Anda</h2>
+            <span class="badge b-blue">APLIKASI INDEPENDEN</span>
+          </div>
+          <div style="display:grid;gap:10px;">
+            <div>
+              <label style="font-size:12px;font-weight:700;">1. Lokasi Desa / Koordinat GPS</label>
+              <input id="regDesa" value="Desa Klatanlo, Kec. Wulanggitang, Flores Timur" style="margin-top:4px;" />
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <input id="regLat" value="-8.5621" />
+                <input id="regLon" value="122.7483" />
+                <button class="btn btn-sec" style="white-space:nowrap;" onclick="checkGpsZone()">Cek Zona</button>
+              </div>
+              <div id="geoResultBox" style="margin-top:8px;background:var(--lv3);border:1px solid var(--lv3-cta);padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;">
+                Status Lokasi: 4.6 km dari kawah (Zona Bahaya Tinggi - Wajib Siaga)
+              </div>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;">2. Nomor HP Aktif (Web PWA / WA / SMS 2G)</label>
+              <input id="regPhone" value="0812-3456-7890" style="margin-top:4px;" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;border:1px solid var(--border);padding:8px 12px;border-radius:8px;">
+              <span style="font-size:12px;font-weight:600;">Aktifkan SMS 2G Otomatis jika internet gagal</span>
+              <input id="regSms" type="checkbox" checked style="width:auto;" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;">3. Kategori Penerima</label>
+              <select id="regRole" style="margin-top:4px;">
+                <option value="Warga Desa">Warga Desa</option>
+                <option value="Perangkat / Relawan">Perangkat / Relawan</option>
+              </select>
+            </div>
+            <button class="btn btn-cta" onclick="registerCitizen()">Aktifkan Peringatan Dini Sekarang</button>
+            <div id="regStatusMsg" style="font-size:12px;"></div>
+            <div style="background:#EFF6FF;border:1px solid #93C5FD;padding:10px;border-radius:8px;font-size:11px;color:#1E293B;">
+              <strong style="color:#1E3A8A;">ATRIBUSI SUMBER &amp; DISCLAIMER (OPEN SOURCE):</strong><br />
+              Sumber: MAGMA Indonesia, PVMBG. Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG &amp; tidak memprediksi jam letusan.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let STATE = null;
+    let LEAFLET_MAP = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4000);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'map') setTimeout(initKrbMap, 80);
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/dashboard');
+      STATE = await res.json();
+      const v = STATE.var;
+      const fc = STATE.stage3_fact_checker;
+      const out = fc.output_terverifikasi;
+
+      document.getElementById('modeBadge').textContent = v.is_simulation ? v.simulation_banner : 'API MAGMA LIVE';
+      document.getElementById('topLevel').textContent = v.level_aktivitas.toUpperCase();
+      document.getElementById('topVolcano').textContent = `${v.gunung} (${v.lokasi})`;
+      document.getElementById('topCoords').textContent = `${v.koordinat.lat}, ${v.koordinat.lon}`;
+      document.getElementById('topRilis').textContent = `Rilis: ${v.waktu_rilis} | Steril ${v.radius_utama_km} km & Sektoral ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}`;
+      document.getElementById('cacheInfo').textContent = `Update: ${v.atribusi.waktu_diperbarui} (Usia cache: ${v.atribusi.usia_cache_detik} dtk)`;
+
+      // Col 1 VAR KV
+      const kvs = [
+        ['gunung', v.gunung],
+        ['level_aktivitas', v.level_aktivitas],
+        ['kolom_abu', v.kolom_abu],
+        ['kegempaan', v.kegempaan.ringkasan],
+        ['radius_steril', `${v.radius_utama_km} km | Sektoral ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}`],
+        ['kode_vona', `${v.kode_vona} (Abu Vulkanik)`],
+      ];
+      document.getElementById('varKvList').innerHTML = kvs.map(([k, val]) =>
+        `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${val}</span></div>`
+      ).join('');
+
+      // Fact-Checker Table
+      document.getElementById('writerEngine').textContent = STATE.stage2_writer.engine.slice(0, 26);
+      document.getElementById('fcBadge').textContent = fc.ringkasan_lulus;
+      document.getElementById('fcTableBody').innerHTML = fc.checks.map(c => `
+        <tr>
+          <td><strong>${c.parameter}</strong></td>
+          <td style="font-family:Consolas,monospace;">${c.json_magma}</td>
+          <td style="font-family:Consolas,monospace;">${c.draf_ai}</td>
+          <td><span class="badge ${c.ok ? 'b-green' : 'b-red'}">${c.status}</span></td>
+        </tr>
+      `).join('');
+
+      // SMS & Citizen Views
+      document.getElementById('ccSmsPreview').textContent = out.sms_2g;
+      document.getElementById('ccSmsLen').textContent = `${out.sms_panjang}/160 karakter GSM-7 | Sumber: MAGMA Indonesia, PVMBG`;
+      document.getElementById('waAlertBody').textContent = out.pesan_5_detik;
+      document.getElementById('waSmsDrawer').textContent = out.sms_2g;
+
+      // Article cards
+      const art = out.artikel;
+      document.getElementById('articleCards').innerHTML = `
+        <div class="card" style="margin:0;">
+          <h3 style="margin:0 0 6px;font-size:15px;">${art.judul}</h3>
+          <p style="margin:0;font-size:12px;color:#334155;">${art.bahasa_awam}</p>
+        </div>
+        <div class="card" style="margin:0;">
+          <strong style="font-size:13px;">Panduan Mitigasi Segera</strong>
+          <ol style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#334155;">
+            ${art.mitigasi.map(m => `<li style="margin-bottom:4px;">${m}</li>`).join('')}
+          </ol>
+        </div>
+        <div class="card" style="margin:0;background:#FFF7ED;border-color:#FDBA74;">
+          <strong style="font-size:13px;color:#9A3412;">Posko Pengungsian &amp; Kontak</strong>
+          <p style="margin:6px 0 0;font-size:12px;color:#0F172A;">${art.posko}</p>
+        </div>
+        <div class="card" style="margin:0;">
+          <strong style="font-size:13px;">Checklist Persiapan Mengungsi</strong>
+          <ol style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#334155;">
+            ${art.checklist.map(c => `<li style="margin-bottom:4px;">${c}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+
+      renderVillages('all');
+    }
+
+    function renderVillages(mode) {
+      if (!STATE) return;
+      let rows = STATE.stage1_watcher.desa_terpetakan;
+      if (mode === 'krb3') rows = rows.filter(r => r.zona === 'KRB III');
+      if (mode === 'sms') rows = rows.filter(r => !r.bts_data_ok);
+      document.getElementById('villageTableBody').innerHTML = rows.map(r => `
+        <tr class="${!r.bts_data_ok ? 'failover-row' : ''}">
+          <td><strong>${r.nama}</strong><br /><span style="color:#64748B;">${r.kecamatan}</span></td>
+          <td><span class="badge ${r.zona === 'KRB III' ? 'b-orange' : (r.zona === 'Zona Posko' ? 'b-green' : 'b-blue')}">${r.zona}</span> (${r.jarak_km} km)</td>
+          <td>${!r.bts_data_ok ? '<span class="badge b-red">SMS 2G FAILOVER</span>' : r.saluran_awal}</td>
+          <td>${r.status_kirim}</td>
+        </tr>
+      `).join('');
+    }
+    function filterVillages(m) { renderVillages(m); }
+
+    async function triggerBroadcast() {
+      const tok = document.getElementById('opTokenInput').value;
+      const box = document.getElementById('broadcastResult');
+      const res = await fetch('/api/operator/broadcast', {
+        method: 'POST', headers: { 'X-Operator-Token': tok }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div style="color:#DC2626;font-weight:700;">${data.detail}</div>`;
+        showToast('Autentikasi Operator gagal (401)');
+        return;
+      }
+      box.innerHTML = data.siaran.hasil_adapter.map(a =>
+        `<div style="background:#ECFDF5;border:1px solid #86EFAC;padding:6px 8px;border-radius:6px;margin-top:6px;"><strong>${a.adapter}</strong> (${a.lisensi}): ${a.status}<br /><span style="color:#334155;">${a.detail}</span></div>`
+      ).join('');
+      showToast('Siaran terverifikasi berhasil dikirim melalui adapter open source!');
+    }
+
+    async function triggerResendSms() {
+      const tok = document.getElementById('opTokenInput').value;
+      const box = document.getElementById('resendSmsResult');
+      const res = await fetch('/api/operator/resend-sms', {
+        method: 'POST', headers: { 'X-Operator-Token': tok }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div style="color:#DC2626;font-weight:700;">${data.detail}</div>`;
+        return;
+      }
+      box.innerHTML = `<div style="background:#ECFDF5;border:1px solid #86EFAC;padding:8px;border-radius:8px;"><strong>SMS 2G Terkirim Ulang (${data.panjang_karakter})</strong><br />Target: ${data.target_desa.join(', ')}</div>`;
+      showToast('Gateway SMS 2G berhasil mengirim ulang!');
+    }
+
+    function initKrbMap() {
+      if (!STATE) return;
+      if (LEAFLET_MAP) { LEAFLET_MAP.invalidateSize(); return; }
+      const k = STATE.var.koordinat;
+      LEAFLET_MAP = L.map('krbMap').setView([k.lat, k.lon], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors | Sumber data: MAGMA Indonesia, PVMBG'
+      }).addTo(LEAFLET_MAP);
+
+      // BPPTKG 4-level concentric rings
+      L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.25, dashArray: '6,4' }).addTo(LEAFLET_MAP).bindPopup('KRB I (8 km)');
+      L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.22, dashArray: '6,4' }).addTo(LEAFLET_MAP).bindPopup('KRB II (6.5 km)');
+      L.circle([k.lat, k.lon], { radius: 5000, color: '#DC2626', fillColor: '#DC2626', fillOpacity: 0.28 }).addTo(LEAFLET_MAP).bindPopup('Zona Steril Utama 5.0 km');
+
+      // Crater marker
+      L.circleMarker([k.lat, k.lon], { radius: 8, color: '#FFF', fillColor: '#9A3412', fillOpacity: 1, weight: 2 })
+        .addTo(LEAFLET_MAP).bindPopup(`<strong>Puncak ${STATE.var.gunung}</strong><br />${STATE.var.level_aktivitas}`);
+
+      // Villages & Evacuation line to Posko Boru
+      const boru = STATE.stage1_watcher.desa_terpetakan.find(v => v.is_posko);
+      STATE.stage1_watcher.desa_terpetakan.forEach(v => {
+        const col = v.is_posko ? '#2B7A21' : (!v.bts_data_ok ? '#DC2626' : '#C2410C');
+        L.circleMarker([v.lat, v.lon], { radius: 7, color: '#FFF', fillColor: col, fillOpacity: 1, weight: 2 })
+          .addTo(LEAFLET_MAP)
+          .bindPopup(`<strong>${v.nama}</strong><br />${v.zona} (${v.jarak_km} km)<br />Saluran: ${v.saluran_awal}`);
+        if (!v.is_posko && v.zona === 'KRB III' && boru) {
+          L.polyline([[v.lat, v.lon], [boru.lat, boru.lon]], { color: '#2B7A21', weight: 2.5, dashArray: '5,5' }).addTo(LEAFLET_MAP);
+        }
+      });
+    }
+
+    async function sendQuickChat(text) {
+      document.getElementById('chatInput').value = text;
+      await sendChat();
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      const stream = document.getElementById('chatStream');
+      const u = document.createElement('div');
+      u.className = 'bubble-user';
+      u.textContent = q;
+      stream.appendChild(u);
+      inp.value = '';
+
+      const res = await fetch('/api/citizen/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pertanyaan: q })
+      });
+      const data = await res.json();
+      const b = document.createElement('div');
+      b.className = 'bubble-bot';
+      b.innerHTML = `<div style="font-size:11px;font-weight:800;color:${data.guardrail_prediksi_aktif ? '#DC2626' : '#166534'};margin-bottom:4px;">${data.guardrail_prediksi_aktif ? 'GUARDRAIL ANTI-PREDIKSI AKTIF' : 'BALASAN AGEN AI (SOP PVMBG)'}</div>${data.jawaban}`;
+      stream.appendChild(b);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function saveOfflineArticle() {
+      if (!STATE) return;
+      localStorage.setItem('siaga_magma_offline_article', JSON.stringify(STATE.stage3_fact_checker.output_terverifikasi.artikel));
+      showToast('Artikel mitigasi berhasil disimpan ke penyimpanan offline browser (localStorage)!');
+    }
+
+    async function checkGpsZone() {
+      const lat = parseFloat(document.getElementById('regLat').value);
+      const lon = parseFloat(document.getElementById('regLon').value);
+      const res = await fetch('/api/citizen/geocheck', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat, lon })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast('Koordinat di luar wilayah Indonesia.'); return; }
+      document.getElementById('geoResultBox').textContent = `Status Lokasi: ${data.jarak_km} km dari kawah (${data.label_awam})`;
+      showToast(`Zona terdeteksi: ${data.label_awam}`);
+    }
+
+    async function registerCitizen() {
+      const payload = {
+        desa: document.getElementById('regDesa').value,
+        lat: parseFloat(document.getElementById('regLat').value),
+        lon: parseFloat(document.getElementById('regLon').value),
+        nomor_hp: document.getElementById('regPhone').value,
+        sms_failover: document.getElementById('regSms').checked,
+        kategori: document.getElementById('regRole').value
+      };
+      const res = await fetch('/api/citizen/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const box = document.getElementById('regStatusMsg');
+      if (!res.ok) {
+        box.innerHTML = `<span style="color:#DC2626;font-weight:700;">Validasi gagal: periksa format nomor HP atau koordinat.</span>`;
+        return;
+      }
+      box.innerHTML = `<div style="background:#ECFDF5;border:1px solid #86EFAC;padding:8px;border-radius:8px;color:#166534;font-weight:700;">${data.pesan} (HP: ${data.ringkasan.nomor_hp_terlindung})</div>`;
+      showToast('Pendaftaran peringatan dini berhasil!');
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
