@@ -157,8 +157,13 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
         if v.get("is_posko") or v["id"] in ("klatanlo", "dulipali"):
             lbl = f"{'Posko Boru' if v.get('is_posko') else v['nama'].replace('Desa ', '')} ({v['jarak_km']} km)"
             tw = od.textbbox((0, 0), lbl, font=f_b11)[2]
-            lx, ly = int(vx - tw / 2), int(vy + 10)
-            od.rounded_rectangle([lx - 5, ly - 2, lx + tw + 5, ly + 15], radius=4, fill=(15, 23, 42, 220))
+            if v.get("is_posko"):
+                lx, ly = int(vx - tw - 12), int(vy - 10)
+            elif v["id"] == "dulipali":
+                lx, ly = int(vx + 10), int(vy - 14)
+            else:
+                lx, ly = int(vx - tw - 10), int(vy + 8)
+            od.rounded_rectangle([lx - 5, ly - 2, lx + tw + 5, ly + 15], radius=4, fill=(15, 23, 42, 225))
             od.text((lx, ly), lbl, font=f_b11, fill=(255, 255, 255, 255))
 
     # Center LVL III Badge
@@ -210,3 +215,4 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
     png_bytes = buf.getvalue()
     _POSTER_CACHE = (now, png_bytes)
     return png_bytes
+
