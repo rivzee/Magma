@@ -1,25 +1,23 @@
 """SIAGA MAGMA - Lean Open-Source FastAPI Backend.
 
-Core flow:
-  MAGMA API (cached backend proxy) -> 3-Stage Agentic AI + Fact-Checker 4/4
-  -> OpenStreetMap PNG Hazard Poster + Mitigation Article -> Broadcast Channel & SMS preview.
-
-Complies with MAGMA API Hackathon 2026:
-- Pasal 2.5 & 2.6: Backend-only MAGMA API proxy & credential isolation.
-- Pasal 3.2 & 3.4: Cached polling (>= 3s) & max 1 login/hour.
-- Pasal 7.1: Authenticated publish endpoint (X-Operator-Token) & security headers.
-- Pasal 8.1 & 8.5: Mandatory PVMBG attribution, timestamps, and non-official disclaimer.
-- Pasal 10: 100% open-source runtime & pluggable open-source notification adapters.
+Features:
+- Multi-volcano monitoring (?volcano=lewotobi|merapi|semeru|bromo)
+- Backend-only MAGMA API proxy + TTL cache
+- 3-Stage Agentic AI + Fact-Checker 4/4 (with live hallucination test mode)
+- Auto-generated OpenStreetMap + BPPTKG PNG hazard poster (/api/poster.png)
+- Open-Source RSS 2.0 broadcast feed (/feed.xml)
+- Authenticated operator publish endpoint (X-Operator-Token)
 """
 
 from __future__ import annotations
 
 import os
+from html import escape
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -39,9 +37,9 @@ STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI(
     title="SIAGA MAGMA Open-Source API",
-    version="1.0.0",
+    version="1.1.0",
     description=(
-        "Aplikasi independen konversi data gunung api menjadi artikel mitigasi & saluran siaga. "
+        "Aplikasi independen konversi data gunung api menjadi artikel mitigasi, poster peta, & saluran siaga. "
         "Sumber data: MAGMA Indonesia, PVMBG. Bukan merupakan kanal peringatan resmi PVMBG."
     ),
 )
@@ -64,7 +62,7 @@ def _verify_operator(x_operator_token: Optional[str]) -> None:
     if not x_operator_token or x_operator_token.strip() != OPERATOR_TOKEN:
         raise HTTPException(
             status_code=401,
-            detail="Akses ditolak: aksi penerbitan memerlukan X-Operator-Token yang valid (Pasal 7.1).",
+            detail="Akses ditolak: aksi penerbitan memerlukan X-Operator-Token yang valid.",
         )
 
 
@@ -78,23 +76,30 @@ async def health() -> Dict[str, Any]:
     }
 
 
+@app.get("/api/volcanoes")
+async def list_volcanoes() -> Dict[str, Any]:
+    return {"volcanoes": magma_client.list_volcanoes()}
+
+
 @app.get("/api/poster.png")
-async def get_poster_png():
-    """Auto-generated OpenStreetMap + BPPTKG hazard poster PNG for broadcast channel."""
-    var_data = await magma_client.get_latest_var()
+async def get_poster_png(volcano: str = Query(default="lewotobi")):
+    var_data = await magma_client.get_latest_var(volcano_id=volcano)
     s1 = stage1_watcher_geoparser(var_data)
     png = await generate_hazard_poster_png(var_data, s1["desa_terpetakan"])
     return Response(content=png, media_type="image/png")
 
 
 @app.get("/api/dashboard")
-async def get_dashboard_state() -> Dict[str, Any]:
-    """Return cached MAGMA VAR payload + 3-stage Agentic Guardrail output."""
-    var_data = await magma_client.get_latest_var()
+async def get_dashboard_state(
+    volcano: str = Query(default="lewotobi"),
+    simulate_hallucination: bool = Query(default=False),
+) -> Dict[str, Any]:
+    var_data = await magma_client.get_latest_var(volcano_id=volcano)
     s1 = stage1_watcher_geoparser(var_data)
-    s2 = await stage2_georag_writer(var_data)
+    s2 = await stage2_georag_writer(var_data, simulate_hallucination=simulate_hallucination)
     s3 = stage3_fact_checker(var_data, s2["draf"])
     return {
+        "volcanoes": magma_client.list_volcanoes(),
         "var": var_data,
         "stage1_watcher": s1,
         "stage2_writer": s2,
@@ -103,13 +108,49 @@ async def get_dashboard_state() -> Dict[str, Any]:
     }
 
 
+@app.get("/feed.xml")
+async def rss_feed():
+    """Open-source RSS 2.0 feed of verified volcano mitigation articles."""
+    items_xml: List[str] = []
+    for meta in magma_client.list_volcanoes():
+        var_data = await magma_client.get_latest_var(volcano_id=meta["id"])
+        s2 = await stage2_georag_writer(var_data)
+        s3 = stage3_fact_checker(var_data, s2["draf"])
+        art = s3["output_terverifikasi"]["artikel"]
+        desc = (
+            f"{art['bahasa_awam']} "
+            f"Area bahaya: {var_data['radius_utama_km']} km &amp; sektoral {var_data['radius_sektoral_km']} km {var_data['arah_sektoral']}. "
+            f"Sumber: {OFFICIAL_SOURCE_LABEL}. Bukan kanal peringatan resmi PVMBG."
+        )
+        items_xml.append(
+            f"    <item>\n"
+            f"      <title>{escape(art['judul'])}</title>\n"
+            f"      <link>http://127.0.0.1:8000/?volcano={escape(meta['id'])}</link>\n"
+            f"      <guid isPermaLink=\"false\">siaga-magma-{escape(meta['id'])}-{escape(var_data['waktu_rilis'])}</guid>\n"
+            f"      <description>{escape(desc)}</description>\n"
+            f"    </item>"
+        )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0">\n'
+        "  <channel>\n"
+        "    <title>SIAGA MAGMA - Saluran Mitigasi Gunung Api Open Source</title>\n"
+        "    <link>http://127.0.0.1:8000/</link>\n"
+        "    <description>Sumber: MAGMA Indonesia, PVMBG. Aplikasi independen open source, bukan kanal peringatan resmi PVMBG.</description>\n"
+        "    <language>id-ID</language>\n"
+        + "\n".join(items_xml)
+        + "\n  </channel>\n</rss>\n"
+    )
+    return Response(content=xml, media_type="application/rss+xml; charset=utf-8")
+
+
 @app.post("/api/operator/broadcast")
 async def operator_broadcast(
+    volcano: str = Query(default="lewotobi"),
     x_operator_token: Optional[str] = Header(default=None),
 ) -> Dict[str, Any]:
-    """Authenticated publish trigger for verified AI article & channel alert."""
     _verify_operator(x_operator_token)
-    var_data = await magma_client.get_latest_var()
+    var_data = await magma_client.get_latest_var(volcano_id=volcano)
     s1 = stage1_watcher_geoparser(var_data)
     s2 = await stage2_georag_writer(var_data)
     s3 = stage3_fact_checker(var_data, s2["draf"])

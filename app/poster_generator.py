@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from PIL import Image, ImageDraw, ImageFont
 
-_POSTER_CACHE: Tuple[float, Optional[bytes]] = (0.0, None)
+_POSTER_CACHE: Dict[str, Tuple[float, bytes]] = {}
 _TILE_SIZE = 256
 
 
@@ -69,10 +69,10 @@ async def _fetch_osm_basemap(lat: float, lon: float, zoom: int, width: int, heig
 
 async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Dict[str, Any]]) -> bytes:
     """Render a ShakeMap-style PNG poster ready for Channel broadcast / download."""
-    global _POSTER_CACHE
+    vid = str(var_data.get("id", "lewotobi"))
     now = time.time()
-    if _POSTER_CACHE[1] is not None and (now - _POSTER_CACHE[0]) < 60:
-        return _POSTER_CACHE[1]
+    if vid in _POSTER_CACHE and (now - _POSTER_CACHE[vid][0]) < 60:
+        return _POSTER_CACHE[vid][1]
 
     W, H = 900, 740
     MAP_X, MAP_Y, MAP_W, MAP_H = 24, 96, 852, 470
@@ -127,9 +127,9 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
         r = km_to_px(km)
         od.ellipse([center_x - r, center_y - r, center_x + r, center_y + r], fill=fill_c, outline=out_c, width=2)
 
-    # 6.0 km SW & NE Sectoral Wedges
+    # Sectoral Wedges (dynamic per volcano)
     r_sect = km_to_px(float(var_data["radius_sektoral_km"]))
-    for start_deg, end_deg in [(195, 255), (15, 75)]:
+    for start_deg, end_deg in var_data.get("sektor_sudut", [(195, 255), (15, 75)]):
         pts = [(center_x, center_y)]
         for deg in range(start_deg, end_deg + 1, 3):
             rad = math.radians(deg)
@@ -166,9 +166,15 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
             od.rounded_rectangle([lx - 5, ly - 2, lx + tw + 5, ly + 15], radius=4, fill=(15, 23, 42, 225))
             od.text((lx, ly), lbl, font=f_b11, fill=(255, 255, 255, 255))
 
-    # Center LVL III Badge
-    od.ellipse([center_x - 20, center_y - 20, center_x + 20, center_y + 20], fill=(220, 38, 38, 255), outline=(255, 255, 255, 255), width=3)
-    od.text((center_x - 15, center_y - 7), "LVL III", font=f_b11, fill=(255, 255, 255, 255))
+    # Center LVL Badge (dynamic Level II / III / IV)
+    lvl_k = int(var_data.get("level_kode", 3))
+    lvl_rom = {1: "I", 2: "II", 3: "III", 4: "IV"}.get(lvl_k, "III")
+    badge_bg = {1: (70, 181, 56, 255), 2: (250, 204, 21, 255), 3: (220, 38, 38, 255), 4: (220, 38, 38, 255)}[lvl_k]
+    badge_fg = (15, 23, 42, 255) if lvl_k in (1, 2) else (255, 255, 255, 255)
+    od.ellipse([center_x - 20, center_y - 20, center_x + 20, center_y + 20], fill=badge_bg, outline=(255, 255, 255, 255), width=3)
+    btxt = f"LVL {lvl_rom}"
+    btw = od.textbbox((0, 0), btxt, font=f_b11)[2]
+    od.text((center_x - btw / 2, center_y - 7), btxt, font=f_b11, fill=badge_fg)
 
     combined_map = Image.alpha_composite(basemap, overlay)
     poster.paste(combined_map, (MAP_X, MAP_Y))
@@ -207,6 +213,6 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
     buf = io.BytesIO()
     poster.convert("RGB").save(buf, format="PNG", optimize=True)
     png_bytes = buf.getvalue()
-    _POSTER_CACHE = (now, png_bytes)
+    _POSTER_CACHE[vid] = (now, png_bytes)
     return png_bytes
 

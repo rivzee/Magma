@@ -82,6 +82,11 @@
       font-weight: 800; font-size: 11px; padding: 3px 10px; border-radius: 6px;
       letter-spacing: 0.2px;
     }
+    .volc-select {
+      padding: 5px 10px; border: 1px solid #CBD5E1; border-radius: 7px;
+      background: #FFFFFF; color: var(--ink); font-weight: 700; font-size: 12.5px;
+      font-family: inherit; cursor: pointer;
+    }
     .coord-chip {
       font-family: "Liberation Mono", Consolas, monospace; font-size: 11px;
       background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569;
@@ -254,11 +259,16 @@
     <div class="sim-pill"><span class="sim-dot"></span><span id="modeBadge">Mode Simulasi</span></div>
   </header>
 
-  <!-- Bar 2: Live Volcano Status Strip -->
+  <!-- Bar 2: Live Volcano Status Strip + Multi-Volcano Switcher -->
   <div class="alert-strip">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <select id="volcanoSelect" class="volc-select" onchange="onVolcanoChange(this.value)" aria-label="Pilih Gunung Api">
+        <option value="lewotobi">G. Lewotobi Laki-laki (NTT)</option>
+        <option value="merapi">G. Merapi (DIY / Jateng)</option>
+        <option value="semeru">G. Semeru (Jawa Timur)</option>
+        <option value="bromo">G. Bromo (Jawa Timur)</option>
+      </select>
       <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
-      <strong id="topVolcano">G. Lewotobi Laki-laki (Flores Timur, NTT)</strong>
       <span class="coord-chip" id="topCoords">-8.5389, 122.7750</span>
     </div>
     <div style="color:#9A3412;font-weight:700;font-size:12px;" id="topRilis">Rilis 14:20 WITA &bull; Area Bahaya 5.0 km &amp; Sektoral 6.0 km BD-TL</div>
@@ -286,23 +296,23 @@
           </div>
           <div class="phone-chat">
             <div class="bubble-bot">
-              <div style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
-                <span>SIAGA LEVEL III : G. LEWOTOBI</span><span>14:20</span>
+              <div id="waBannerBox" style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
+                <span id="waBannerTitle">SIAGA LEVEL III : G. LEWOTOBI</span><span id="waBannerTime">14:20</span>
               </div>
-              <a class="poster-link" href="/api/poster.png" target="_blank" title="Buka poster peta resolusi penuh">
-                <img src="/api/poster.png" alt="Poster Area Bahaya G. Lewotobi Laki-laki" />
+              <a id="posterOpenLink" class="poster-link" href="/api/poster.png?volcano=lewotobi" target="_blank" title="Buka poster peta resolusi penuh">
+                <img id="posterImg" src="/api/poster.png?volcano=lewotobi" alt="Poster Area Bahaya Gunung Api" />
               </a>
               <div id="waAlertBody" style="white-space:pre-line;margin-bottom:8px;"></div>
               <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
-                <a href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;text-decoration:underline;">https://siaga-magma.id/artikel/lewotobi-1420</a>
-                <div style="font-weight:700;color:#0F172A;margin-top:2px;">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</div>
+                <a id="waArtLink" href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;text-decoration:underline;">https://siaga-magma.id/artikel/lewotobi</a>
+                <div id="waArtTitle" style="font-weight:700;color:#0F172A;margin-top:2px;">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</div>
               </div>
               <button class="btn btn-sec" style="width:100%;background:#FFF7ED;border-color:#FB923C;color:#9A3412;padding:8px;" onclick="focusDetailPortal()">
                 Buka Artikel Mitigasi &amp; Peta Detail
               </button>
               <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#475569;">
                 <span>Diteruskan 1,2 rb kali</span>
-                <a href="#" onclick="shareToGroup();return false;" style="color:#075E54;font-weight:700;text-decoration:none;">Bagikan ke Grup WA</a>
+                <a id="waForwardLink" href="#" target="_blank" rel="noopener" onclick="shareToGroup()" style="color:#075E54;font-weight:700;text-decoration:none;">Teruskan ke WhatsApp</a>
               </div>
             </div>
             <div class="bubble-bot">
@@ -323,9 +333,10 @@
             <div class="card-head">
               <h2 style="margin:0;font-size:20px;" id="portalHeadline">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn btn-sec" href="/api/poster.png" download="siaga-magma-poster-lewotobi.png">Unduh Poster PNG</a>
+                <a id="posterDownloadBtn" class="btn btn-sec" href="/api/poster.png?volcano=lewotobi" download="siaga-magma-poster-lewotobi.png">Unduh Poster PNG</a>
+                <a class="btn btn-sec" href="/feed.xml" target="_blank">RSS Feed</a>
                 <button class="btn btn-sec" onclick="saveOfflineArticle()">Simpan Offline</button>
-                <button class="btn btn-green" onclick="shareToGroup()">Salin untuk Grup WA</button>
+                <a id="waShareBtn" class="btn btn-green" href="#" target="_blank" rel="noopener" onclick="shareToGroup()">Teruskan ke WA</a>
               </div>
             </div>
 
@@ -341,7 +352,7 @@
             </div>
 
             <div class="inatews-strip">
-              <div class="metric-card" style="background:#F48C56;border-color:#C2410C;">
+              <div id="detLevelCard" class="metric-card" style="background:#F48C56;border-color:#C2410C;">
                 <div class="inatews-metric-lbl" style="color:#0F172A;">Tingkat Aktivitas</div>
                 <div class="inatews-metric-val" id="detLevel">LEVEL III (SIAGA)</div>
                 <div class="inatews-metric-sub" style="color:#0F172A;" id="detWaktu">Rilis: 14:20 WITA</div>
@@ -429,10 +440,16 @@
             </p>
           </div>
           <div class="flow-bar green">TAHAP 02 KE 03: Uji Silang Draf AI vs Angka Resmi PVMBG</div>
-          <div class="card" style="border-color:var(--lv1);">
+          <div id="fcCard" class="card" style="border-color:var(--lv1);">
             <div class="card-head">
               <h2 class="card-title">03. Fact-Checker Validator Agent</h2>
-              <span class="badge b-green" id="fcBadge">LULUS 4/4 PARAMETER</span>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button id="hallucinationBtn" class="btn btn-sec" style="padding:5px 10px;font-size:11px;border-color:#DC2626;color:#991B1B;" onclick="toggleHallucinationTest()">Uji Guardrail (Simulasi AI Salah)</button>
+                <span class="badge b-green" id="fcBadge">LULUS 4/4 PARAMETER</span>
+              </div>
+            </div>
+            <div id="fallbackAlert" style="display:none;background:#FEF2F2;border:1px solid #DC2626;color:#991B1B;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;">
+              GUARDRAIL AKTIF: Draf AI mengandung selisih radius dan klaim jam letusan! Draf AI dibatalkan, sistem otomatis beralih ke Template Baku PVMBG (Deterministic Fallback).
             </div>
             <table>
               <thead>
@@ -477,6 +494,19 @@
   <script>
     let STATE = null;
     let DETAIL_MAP = null;
+    let CURRENT_VOLCANO = new URLSearchParams(window.location.search).get('volcano') || 'lewotobi';
+    let SIMULATE_HALLUCINATION = false;
+
+    function onVolcanoChange(vid) {
+      CURRENT_VOLCANO = vid;
+      SIMULATE_HALLUCINATION = false;
+      loadDashboard();
+    }
+
+    function toggleHallucinationTest() {
+      SIMULATE_HALLUCINATION = !SIMULATE_HALLUCINATION;
+      loadDashboard();
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -508,10 +538,16 @@
 
     function initDetailMap() {
       if (!STATE) return;
-      if (DETAIL_MAP) { DETAIL_MAP.invalidateSize(); return; }
+      if (DETAIL_MAP) {
+        DETAIL_MAP.remove();
+        DETAIL_MAP = null;
+      }
       const v = STATE.var;
       const k = v.koordinat;
-      DETAIL_MAP = L.map('detailMap').setView([k.lat, k.lon], 12);
+      const lvl = v.level_kode || 3;
+      const lvlRom = {1:'I',2:'II',3:'III',4:'IV'}[lvl] || 'III';
+      const zoomLvl = v.radius_sektoral_km <= 3 ? 13 : 12;
+      DETAIL_MAP = L.map('detailMap').setView([k.lat, k.lon], zoomLvl);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
@@ -519,18 +555,14 @@
 
       L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.22, dashArray: '6,4', weight: 1.5 }).addTo(DETAIL_MAP);
       L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.20, dashArray: '6,4', weight: 1.5 }).addTo(DETAIL_MAP);
-      L.polygon(makeSectorPolygon(k.lat, k.lon, v.radius_sektoral_km, 195, 255), { color: '#C2410C', fillColor: '#F48C56', fillOpacity: 0.45, weight: 2 }).addTo(DETAIL_MAP);
-      L.polygon(makeSectorPolygon(k.lat, k.lon, v.radius_sektoral_km, 15, 75), { color: '#C2410C', fillColor: '#F48C56', fillOpacity: 0.45, weight: 2 }).addTo(DETAIL_MAP);
+      (v.sektor_sudut || [[195, 255], [15, 75]]).forEach(([sDeg, eDeg]) => {
+        L.polygon(makeSectorPolygon(k.lat, k.lon, v.radius_sektoral_km, sDeg, eDeg), { color: '#C2410C', fillColor: '#F48C56', fillOpacity: 0.45, weight: 2 }).addTo(DETAIL_MAP);
+      });
       L.circle([k.lat, k.lon], { radius: v.radius_utama_km * 1000, color: '#DC2626', fillColor: '#DC2626', fillOpacity: 0.30, weight: 2 }).addTo(DETAIL_MAP);
-
-      L.tooltip({ permanent: true, direction: 'right', className: 'zone-label-tip' })
-        .setLatLng([k.lat + 0.038, k.lon + 0.042])
-        .setContent(`Sektoral ${v.radius_sektoral_km} km BD-TL`)
-        .addTo(DETAIL_MAP);
 
       const craterIcon = L.divIcon({
         className: 'crater-badge-icon',
-        html: '<div>LVL<br/>III</div>',
+        html: `<div>LVL<br/>${lvlRom}</div>`,
         iconSize: [38, 38],
         iconAnchor: [19, 19],
       });
@@ -539,14 +571,14 @@
         .bindPopup(`<strong>${v.gunung}</strong><br />${v.level_aktivitas}<br />Kolom Abu: ${v.kolom_abu}<br />Tremor: ${v.kegempaan.tremor_amplitudo_mm} mm`);
 
       const boru = STATE.stage1_watcher.desa_terpetakan.find(x => x.is_posko);
-      STATE.stage1_watcher.desa_terpetakan.forEach(d => {
+      STATE.stage1_watcher.desa_terpetakan.forEach((d, idx) => {
         const col = d.is_posko ? '#2B7A21' : (d.zona === 'KRB III' ? '#DC2626' : '#C2410C');
         const m = L.circleMarker([d.lat, d.lon], { radius: 7, color: '#FFF', fillColor: col, fillOpacity: 1, weight: 2 })
           .addTo(DETAIL_MAP)
           .bindPopup(`<strong>${d.nama}</strong><br />Jarak Kawah: <strong>${d.jarak_km} km</strong> (${d.zona})`);
-        if (d.is_posko || d.id === 'klatanlo' || d.id === 'dulipali') {
-          m.bindTooltip(`${d.is_posko ? 'Posko Boru' : d.nama.replace('Desa ', '')} (${d.jarak_km} km)`, {
-            permanent: true, direction: d.is_posko ? 'left' : (d.id === 'dulipali' ? 'right' : 'bottom'), offset: [0, 6], className: 'zone-label-tip'
+        if (d.is_posko || idx < 2) {
+          m.bindTooltip(`${d.nama.replace('Desa ', '').replace('Dusun ', '')} (${d.jarak_km} km)`, {
+            permanent: true, direction: d.is_posko ? 'left' : 'bottom', offset: [0, 6], className: 'zone-label-tip'
           });
         }
         if (!d.is_posko && d.zona === 'KRB III' && boru) {
@@ -577,7 +609,7 @@
     async function triggerBroadcast() {
       const tok = document.getElementById('opTokenInput').value;
       const box = document.getElementById('broadcastResult');
-      const res = await fetch('/api/operator/broadcast', {
+      const res = await fetch(`/api/operator/broadcast?volcano=${encodeURIComponent(CURRENT_VOLCANO)}`, {
         method: 'POST', headers: { 'X-Operator-Token': tok }
       });
       const data = await res.json();
@@ -593,19 +625,55 @@
     }
 
     async function loadDashboard() {
-      const res = await fetch('/api/dashboard');
+      const sel = document.getElementById('volcanoSelect');
+      if (sel) sel.value = CURRENT_VOLCANO;
+      const url = `/api/dashboard?volcano=${encodeURIComponent(CURRENT_VOLCANO)}&simulate_hallucination=${SIMULATE_HALLUCINATION}`;
+      const res = await fetch(url);
       STATE = await res.json();
       const v = STATE.var;
       const fc = STATE.stage3_fact_checker;
       const out = fc.output_terverifikasi;
+      const lvlColors = { 1: ['#46B538', '#2F8524', '#0F172A'], 2: ['#FACC15', '#CA8A04', '#0F172A'], 3: ['#F48C56', '#C2410C', '#0F172A'], 4: ['#DC2626', '#991B1B', '#FFFFFF'] };
+      const [bgL, stL, fgL] = lvlColors[v.level_kode] || lvlColors[3];
 
       document.getElementById('modeBadge').textContent = v.is_simulation ? 'Mode Simulasi' : 'Live API';
-      document.getElementById('topLevel').textContent = v.level_aktivitas.toUpperCase();
-      document.getElementById('topVolcano').textContent = `${v.gunung} (${v.lokasi})`;
+      const topLvl = document.getElementById('topLevel');
+      topLvl.textContent = v.level_aktivitas.toUpperCase();
+      topLvl.style.background = bgL; topLvl.style.borderColor = stL; topLvl.style.color = fgL;
       document.getElementById('topCoords').textContent = `${v.koordinat.lat}, ${v.koordinat.lon}`;
       document.getElementById('topRilis').textContent = `Rilis ${v.waktu_rilis} • Area Bahaya ${v.radius_utama_km} km & Sektoral ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}`;
       document.getElementById('metaUpdate').textContent = `Diperbarui ${v.atribusi.waktu_diperbarui}`;
       document.getElementById('cacheInfo').textContent = `Cache aktif (${v.atribusi.usia_cache_detik} dtk) • Kredensial API tersimpan khusus di .env server.`;
+
+      // Update Channel Poster PNG + WhatsApp Share Links dynamically
+      const posterUrl = `/api/poster.png?volcano=${encodeURIComponent(CURRENT_VOLCANO)}`;
+      document.getElementById('posterImg').src = posterUrl;
+      document.getElementById('posterOpenLink').href = posterUrl;
+      document.getElementById('posterDownloadBtn').href = posterUrl;
+      document.getElementById('posterDownloadBtn').download = `siaga-magma-poster-${CURRENT_VOLCANO}.png`;
+      document.getElementById('waBannerTitle').textContent = `${v.level_aktivitas.toUpperCase()} : ${v.gunung.toUpperCase()}`;
+      document.getElementById('waBannerTime').textContent = v.waktu_rilis.slice(-10);
+      document.getElementById('waArtLink').textContent = `https://siaga-magma.id/artikel/${CURRENT_VOLCANO}`;
+      document.getElementById('waArtTitle').textContent = out.artikel.judul;
+      document.getElementById('portalHeadline').textContent = out.artikel.judul;
+
+      const waShareText = encodeURIComponent(`${out.pesan_5_detik}\nBaca artikel lengkap: https://siaga-magma.id/artikel/${CURRENT_VOLCANO}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`);
+      const waHref = `https://wa.me/?text=${waShareText}`;
+      document.getElementById('waForwardLink').href = waHref;
+      document.getElementById('waShareBtn').href = waHref;
+
+      const detLvlCard = document.getElementById('detLevelCard');
+      detLvlCard.style.background = bgL; detLvlCard.style.borderColor = stL;
+
+      // Guardrail Hallucination Test UI state
+      const fcCard = document.getElementById('fcCard');
+      const fcBadge = document.getElementById('fcBadge');
+      const fbAlert = document.getElementById('fallbackAlert');
+      const hBtn = document.getElementById('hallucinationBtn');
+      fcCard.style.borderColor = fc.lulus_semua ? 'var(--lv1)' : 'var(--lv4)';
+      fcBadge.className = `badge ${fc.lulus_semua ? 'b-green' : 'b-red'}`;
+      fbAlert.style.display = fc.fallback_digunakan ? 'block' : 'none';
+      hBtn.textContent = SIMULATE_HALLUCINATION ? 'Kembali ke Mode Normal' : 'Uji Guardrail (Simulasi AI Salah)';
 
       const kvs = [
         ['gunung', v.gunung],

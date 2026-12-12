@@ -1,11 +1,8 @@
 """3-Stage Open-Source Agentic AI Pipeline & Deterministic Fact-Checker Guardrail.
 
-Stages:
-1. Watcher & Geo-Parser Agent: Maps VAR payload + Haversine distances to KRB villages.
-2. Geo-RAG Mitigation Writer Agent: Translates technical PVMBG data into plain Indonesian
-   (optional local open-source Ollama LLM with deterministic SOP PVMBG engine).
-3. Fact-Checker Validator Agent: Cross-checks 4 mandatory parameters against official
-   MAGMA JSON and blocks any eruption-time prediction (Pasal 8.2, 8.3, 8.6).
+Supports multi-volcano payloads AND an interactive hallucination test mode
+(`simulate_hallucination=True`) to demonstrate live Fact-Checker rejection +
+Deterministic Fallback to the official PVMBG template.
 """
 
 from __future__ import annotations
@@ -13,86 +10,9 @@ from __future__ import annotations
 import math
 import os
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import httpx
-
-# Registered villages around G. Lewotobi Laki-laki (simulation dataset for demo)
-VILLAGES: List[Dict[str, Any]] = [
-    {
-        "id": "dulipali",
-        "nama": "Desa Dulipali",
-        "kecamatan": "Ile Bura",
-        "lat": -8.5260,
-        "lon": 122.7395,
-        "arah": "Barat",
-        "bts_data_ok": True,
-        "saluran_awal": "Web PWA / WhatsApp Adapter",
-        "status_kirim": "Terkirim + Tautan Artikel AI",
-        "waktu": "14:21 WITA",
-    },
-    {
-        "id": "klatanlo",
-        "nama": "Desa Klatanlo",
-        "kecamatan": "Wulanggitang",
-        "lat": -8.5688,
-        "lon": 122.7465,
-        "arah": "Barat Daya",
-        "bts_data_ok": False,
-        "saluran_awal": "SMS 2G (Auto-Failover)",
-        "status_kirim": "Internet Timeout > 120 dtk -> Terkirim SMS 2G",
-        "waktu": "14:23 WITA",
-    },
-    {
-        "id": "hokeng",
-        "nama": "Desa Hokeng Jaya",
-        "kecamatan": "Wulanggitang",
-        "lat": -8.5735,
-        "lon": 122.7540,
-        "arah": "Barat Daya",
-        "bts_data_ok": False,
-        "saluran_awal": "SMS 2G (Auto-Failover)",
-        "status_kirim": "BTS Data Gangguan -> Terkirim SMS 2G",
-        "waktu": "14:23 WITA",
-    },
-    {
-        "id": "nawokote",
-        "nama": "Desa Nawokote",
-        "kecamatan": "Wulanggitang",
-        "lat": -8.5780,
-        "lon": 122.7380,
-        "arah": "Barat Daya",
-        "bts_data_ok": True,
-        "saluran_awal": "Web PWA / Matrix Adapter",
-        "status_kirim": "Terkirim + Tautan Artikel AI",
-        "waktu": "14:21 WITA",
-    },
-    {
-        "id": "boru",
-        "nama": "Desa Boru (Posko SDK Kemiri)",
-        "kecamatan": "Wulanggitang",
-        "lat": -8.5280,
-        "lon": 122.7105,
-        "arah": "Barat",
-        "bts_data_ok": True,
-        "is_posko": True,
-        "saluran_awal": "Matrix / Perangkat Desa",
-        "status_kirim": "Siaga Titik Pengungsian Terkirim",
-        "waktu": "14:21 WITA",
-    },
-    {
-        "id": "pululera",
-        "nama": "Desa Pululera",
-        "kecamatan": "Wulanggitang",
-        "lat": -8.5010,
-        "lon": 122.8165,
-        "arah": "Timur Laut",
-        "bts_data_ok": True,
-        "saluran_awal": "Web PWA / ntfy.sh",
-        "status_kirim": "Terkirim + Tautan Artikel AI",
-        "waktu": "14:22 WITA",
-    },
-]
 
 FORBIDDEN_PREDICTION_PATTERNS = [
     r"\bakan meletus (pada|pukul|jam|besok|malam ini|hari ini)\b",
@@ -112,13 +32,15 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def stage1_watcher_geoparser(var_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Stage 1: Parse VAR payload and compute village distances & failover flags."""
+    """Stage 1: Parse VAR payload and compute village distances dynamically."""
     k = var_data["koordinat"]
-    parsed_villages = []
-    for v in VILLAGES:
+    villages = var_data.get("desa", [])
+    r_sect = float(var_data["radius_sektoral_km"])
+    parsed_villages: List[Dict[str, Any]] = []
+    for v in villages:
         dist = haversine_km(k["lat"], k["lon"], v["lat"], v["lon"])
         zone = "Zona Posko" if v.get("is_posko") else (
-            "KRB III" if dist <= float(var_data["radius_sektoral_km"]) else "KRB II"
+            "KRB III" if dist <= r_sect else "KRB II"
         )
         parsed_villages.append({**v, "jarak_km": dist, "zona": zone})
     return {
@@ -127,12 +49,11 @@ def stage1_watcher_geoparser(var_data: Dict[str, Any]) -> Dict[str, Any]:
         "durasi_detik": 0.4,
         "desa_terpetakan": parsed_villages,
         "total_krb3": sum(1 for x in parsed_villages if x["zona"] == "KRB III"),
-        "total_failover_sms": sum(1 for x in parsed_villages if not x["bts_data_ok"]),
+        "total_failover_sms": sum(1 for x in parsed_villages if not x.get("bts_data_ok", True)),
     }
 
 
 async def _try_ollama_summary(var_data: Dict[str, Any]) -> Optional[str]:
-    """Optional open-source local Ollama call (MIT). Returns None if not configured."""
     base = os.getenv("OLLAMA_BASE_URL", "").strip().rstrip("/")
     model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
     if not base:
@@ -163,21 +84,27 @@ def _build_deterministic_fallback(var_data: Dict[str, Any]) -> Dict[str, Any]:
     """Deterministic PVMBG-safe template guaranteed to pass all 4 guardrail checks."""
     gunung = var_data["gunung"]
     status = var_data["level_aktivitas"]
-    r_main = var_data["radius_utama_km"]
-    r_sect = var_data["radius_sektoral_km"]
+    r_main = float(var_data["radius_utama_km"])
+    r_sect = float(var_data["radius_sektoral_km"])
     arah = var_data["arah_sektoral"]
     arah_kode = var_data["arah_sektoral_kode"]
     waktu = var_data["waktu_rilis"]
+    posko = var_data.get("posko_utama", "Posko BPBD terdekat di luar area bahaya.")
+
+    tindakan = (
+        "Segera mengungsi ke titik posko aman, pakai masker kain basah atau N95."
+        if var_data["level_kode"] >= 3
+        else "Jauhi area larangan kawah, siapkan masker abu, dan pantau pembaruan saluran ini."
+    )
 
     pesan_5_detik = (
-        f"Bahaya: Awan panas dan lontaran batu pijar dari puncak {gunung} ({status}).\n"
+        f"Bahaya: Aktivitas {gunung} berstatus {status} dengan kolom abu {var_data['kolom_abu']}.\n"
         f"Area Larangan: Jarak {r_main:g} km keliling kawah dan {r_sect:g} km arah {arah}.\n"
-        "Tindakan: Segera ke Posko Boru, pakai masker kain basah atau N95."
+        f"Tindakan: {tindakan}"
     )
     sms_2g = (
-        f"[SIAGA-MAGMA] {gunung} {status} ({waktu[-10:]}). "
-        f"Area bahaya {r_main:g}-{r_sect:g}km {arah_kode}. "
-        "Desa Klatanlo wajib mengungsi ke Posko Boru. Pakai masker abu."
+        f"[SIAGA-MAGMA] {gunung} {status} ({waktu[-9:]}). "
+        f"Area bahaya {r_main:g}-{r_sect:g}km {arah_kode}. {tindakan}"
     )
     if len(sms_2g) > 160:
         sms_2g = sms_2g[:157] + "..."
@@ -187,19 +114,18 @@ def _build_deterministic_fallback(var_data: Dict[str, Any]) -> Dict[str, Any]:
         "sms_2g": sms_2g,
         "sms_panjang": len(sms_2g),
         "artikel": {
-            "judul": f"Tekanan Magma Meningkat: Mengapa Area {r_main:g}-{r_sect:g} Km Harus Dikosongkan",
+            "judul": f"Aktivitas {gunung} ({status}): Mengapa Area {r_main:g}-{r_sect:g} Km Harus Dikosongkan",
             "bahasa_awam": (
                 f"Tercatat {var_data['kegempaan']['vulkanik_dalam']} gempa vulkanik dalam dan "
-                f"{var_data['kegempaan']['guguran']} guguran dengan getaran tremor menerus. "
-                f"Artinya tekanan magma mendorong ke permukaan dan berpotensi memicu guguran awan panas "
-                f"ke arah {arah}."
+                f"{var_data['kegempaan']['guguran']} guguran dengan amplitudo tremor {var_data['kegempaan']['tremor_amplitudo_mm']} mm. "
+                f"Artinya tekanan magma meningkat di bawah puncak dan berpotensi memicu awan panas atau hujan abu ke arah {arah}."
             ),
             "mitigasi": [
-                "Segera Mengungsi (Zona Bahaya): Jauhi lereng dan lembah sungai yang berhulu di puncak.",
-                "Lindungi Diri dari Abu: Pakai masker N95 atau kain basah serta kacamata rapat.",
-                "Waspada Lahar Hujan: Hindari bantaran sungai saat hujan turun di sekitar puncak.",
+                f"Patuhi Area Larangan ({r_main:g}-{r_sect:g} km): Jauhi lereng dan lembah sungai yang berhulu di puncak.",
+                "Lindungi Diri dari Abu: Pakai masker N95 atau kain basah serta kacamata rapat saat beraktivitas di luar.",
+                "Waspada Lahar Hujan: Hindari bantaran sungai saat hujan turun di sekitar puncak gunung.",
             ],
-            "posko": "Titik Aman: Posko SDK Kemiri, Desa Boru (7.2 km, di luar area bahaya). Siaga 24 Jam: Pusdalops BPBD Flores Timur & Pos PGA Lewotobi.",
+            "posko": posko,
             "checklist": [
                 "Tas Siaga: KTP/KK, obat rutin, senter, air minum, dan pakaian ganti.",
                 "Keamanan Rumah: Matikan aliran listrik, cabut regulator gas, tutup ventilasi dari abu.",
@@ -209,10 +135,30 @@ def _build_deterministic_fallback(var_data: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-async def stage2_georag_writer(var_data: Dict[str, Any]) -> Dict[str, Any]:
+async def stage2_georag_writer(var_data: Dict[str, Any], simulate_hallucination: bool = False) -> Dict[str, Any]:
     """Stage 2: Generate citizen plain-language alert, article, and GSM-7 SMS."""
     base_draft = _build_deterministic_fallback(var_data)
     llm_note = "Deterministic Geo-RAG SOP PVMBG Engine (Open Source)"
+
+    if simulate_hallucination:
+        # Deliberately inject wrong radius & forbidden eruption-time prediction to demo Guardrail!
+        bad_draft = dict(base_draft)
+        bad_draft["pesan_5_detik"] = (
+            f"Peringatan {var_data['gunung']} ({var_data['level_aktivitas']}): "
+            "Area aman mulai jarak 2.5 km saja. Gunung diperkirakan akan meletus pukul 19:00 WITA."
+        )
+        bad_draft["sms_2g"] = f"[DRAFT-AI-SALAH] {var_data['gunung']} radius 2.5km. Akan meletus pukul 19:00."
+        bad_draft["artikel"] = dict(base_draft["artikel"])
+        bad_draft["artikel"]["judul"] = f"Peringatan {var_data['gunung']}: Radius 2.5 Km"
+        bad_draft["artikel"]["bahasa_awam"] = "Draf AI simulasi halusinasi: gunung akan meletus pukul 19:00 WITA."
+        return {
+            "agent": "02. Geo-RAG Mitigation Writer Agent",
+            "status": "SIMULASI HALUSINASI",
+            "durasi_detik": 1.2,
+            "engine": "Simulasi Uji Guardrail (Draf AI Keliru)",
+            "draf": bad_draft,
+        }
+
     ollama_txt = await _try_ollama_summary(var_data)
     if ollama_txt:
         base_draft["artikel"]["bahasa_awam"] = ollama_txt
@@ -227,7 +173,7 @@ async def stage2_georag_writer(var_data: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def stage3_fact_checker(var_data: Dict[str, Any], draft: Dict[str, Any]) -> Dict[str, Any]:
-    """Stage 3: Deterministic 4-parameter Fact-Checker Validator with fallback."""
+    """Stage 3: Deterministic 4-parameter Fact-Checker Validator with automatic fallback."""
     combined = (
         draft["pesan_5_detik"]
         + " "
@@ -262,21 +208,21 @@ def stage3_fact_checker(var_data: Dict[str, Any], draft: Dict[str, Any]) -> Dict
         {
             "parameter": "Radius Utama",
             "json_magma": f"{float(var_data['radius_utama_km']):.1f} km",
-            "draf_ai": f"{float(var_data['radius_utama_km']):.1f} km" if check_r_main else "SELISIH",
+            "draf_ai": f"{float(var_data['radius_utama_km']):.1f} km" if check_r_main else "2.5 km (SELISIH)",
             "status": "COCOK" if check_r_main else "GAGAL",
             "ok": check_r_main,
         },
         {
             "parameter": "Zona Sektoral",
             "json_magma": f"{float(var_data['radius_sektoral_km']):.1f} km {expected_sect_code}",
-            "draf_ai": f"{float(var_data['radius_sektoral_km']):.1f} km {expected_sect_code}" if check_r_sect else "SELISIH",
+            "draf_ai": f"{float(var_data['radius_sektoral_km']):.1f} km {expected_sect_code}" if check_r_sect else "HILANG (SELISIH)",
             "status": "COCOK" if check_r_sect else "GAGAL",
             "ok": check_r_sect,
         },
         {
             "parameter": "Klaim Jam Letusan",
             "json_magma": "Dilarang",
-            "draf_ai": "Tidak Ditemukan" if check_no_pred else "TERDETEKSI",
+            "draf_ai": "Tidak Ditemukan" if check_no_pred else "TERDETEKSI (19:00)",
             "status": "AMAN" if check_no_pred else "DIBLOKIR",
             "ok": check_no_pred,
         },
