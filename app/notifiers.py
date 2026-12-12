@@ -140,3 +140,4 @@ async def dispatch_notifications(
         })
 
     return results
+

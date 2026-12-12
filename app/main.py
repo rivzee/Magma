@@ -231,3 +231,4 @@ async def index():
     if not idx.exists():
         return JSONResponse({"message": "SIAGA MAGMA API aktif. Buka /docs untuk Swagger UI."})
     return FileResponse(str(idx))
+

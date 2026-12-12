@@ -166,3 +166,4 @@ class MagmaApiClient:
         if upstream_note:
             enriched["upstream_note"] = upstream_note
         return enriched
+
