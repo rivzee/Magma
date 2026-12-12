@@ -262,11 +262,8 @@
   <!-- Bar 2: Live Volcano Status Strip + Multi-Volcano Switcher -->
   <div class="alert-strip">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <select id="volcanoSelect" class="volc-select" onchange="onVolcanoChange(this.value)" aria-label="Pilih Gunung Api">
-        <option value="lewotobi">G. Lewotobi Laki-laki (NTT)</option>
-        <option value="merapi">G. Merapi (DIY / Jateng)</option>
-        <option value="semeru">G. Semeru (Jawa Timur)</option>
-        <option value="bromo">G. Bromo (Jawa Timur)</option>
+      <select id="volcanoSelect" class="volc-select" onchange="onVolcanoChange(this.value)" aria-label="Pilih Gunung Api Indonesia">
+        <option value="lewotobi">Memuat 26 gunung api Indonesia...</option>
       </select>
       <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
       <span class="coord-chip" id="topCoords">-8.5389, 122.7750</span>
@@ -626,6 +623,19 @@
 
     async function loadDashboard() {
       const sel = document.getElementById('volcanoSelect');
+      if (sel && sel.dataset.populated !== '1' && STATE.volcanoes) {
+        const byRegion = {};
+        STATE.volcanoes.forEach(item => {
+          if (!byRegion[item.wilayah]) byRegion[item.wilayah] = [];
+          byRegion[item.wilayah].push(item);
+        });
+        sel.innerHTML = Object.entries(byRegion).map(([reg, items]) =>
+          `<optgroup label="${reg} (${items.length} Gunung)">` +
+          items.map(it => `<option value="${it.id}">${it.gunung} | ${it.level_aktivitas} (${it.lokasi})</option>`).join('') +
+          `</optgroup>`
+        ).join('');
+        sel.dataset.populated = '1';
+      }
       if (sel) sel.value = CURRENT_VOLCANO;
       const url = `/api/dashboard?volcano=${encodeURIComponent(CURRENT_VOLCANO)}&simulate_hallucination=${SIMULATE_HALLUCINATION}`;
       const res = await fetch(url);
@@ -725,26 +735,55 @@
       }).join('');
 
       const art = out.artikel;
+      const zoneBg = { merah: '#FEF2F2;border-color:#FCA5A5', kuning: '#FEFCE8;border-color:#FDE047', hijau: '#F0FDF4;border-color:#86EFAC' };
+      const zoneTitleCol = { merah: '#991B1B', kuning: '#854D0E', hijau: '#166534' };
       document.getElementById('articleCards').innerHTML = `
         <div class="card" style="margin:0;">
-          <h3 style="margin:0 0 6px;font-size:15px;">${art.judul}</h3>
-          <p style="margin:0;font-size:12px;color:#334155;">${art.bahasa_awam}</p>
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:4px;">1. RINGKASAN &amp; ARTI DATA KEGEMPAAN PVMBG</div>
+          <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#0F172A;">${art.ringkasan_profil || ''}</p>
+          <p style="margin:0;font-size:13px;color:#334155;line-height:1.6;">${art.bahasa_awam}</p>
         </div>
         <div class="card" style="margin:0;">
-          <strong style="font-size:13px;">Panduan Mitigasi Segera</strong>
-          <ol style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#334155;">
-            ${art.mitigasi.map(m => `<li style="margin-bottom:4px;">${m}</li>`).join('')}
-          </ol>
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">2. KARAKTERISTIK &amp; JENIS ANCAMAN BAHAYA SPESIFIK</div>
+          <div style="display:grid;gap:10px;">
+            ${(art.jenis_ancaman || []).map(a => `
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">
+                <strong style="font-size:12.5px;color:#0F172A;">${a.judul}</strong>
+                <p style="margin:4px 0 0;font-size:12.5px;color:#334155;line-height:1.55;">${a.isi}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">3. TINDAKAN MITIGASI BERDASARKAN JARAK DARI KAWAH</div>
+          <div style="display:grid;gap:8px;">
+            ${(art.tindakan_per_zona || []).map(z => `
+              <div style="background:${zoneBg[z.warna] || '#F8FAFC;border-color:#CBD5E1'};border:1px solid;border-radius:8px;padding:10px 12px;">
+                <strong style="font-size:12.5px;color:${zoneTitleCol[z.warna] || '#0F172A'};">${z.zona}</strong>
+                <p style="margin:4px 0 0;font-size:12.5px;color:#1E293B;line-height:1.5;">${z.aksi}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:6px;">4. PERLINDUNGAN KESEHATAN, AIR BERSIH &amp; BANGUNAN</div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.6;">
+            ${(art.kesehatan_perlindungan || []).map(k => `<li style="margin-bottom:6px;">${k}</li>`).join('')}
+          </ul>
         </div>
         <div class="card" style="margin:0;background:#FFF7ED;border-color:#FDBA74;">
-          <strong style="font-size:13px;color:#9A3412;">Posko Pengungsian &amp; Kontak</strong>
-          <p style="margin:6px 0 0;font-size:12px;color:#0F172A;">${art.posko}</p>
+          <div style="font-size:11px;font-weight:800;color:#9A3412;letter-spacing:0.3px;margin-bottom:4px;">5. POSKO PENGUNGSIAN &amp; KONTAK DARURAT WILAYAH</div>
+          <p style="margin:0;font-size:13px;color:#0F172A;line-height:1.55;">${art.posko}</p>
         </div>
         <div class="card" style="margin:0;">
-          <strong style="font-size:13px;">Checklist Persiapan Mengungsi</strong>
-          <ol style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#334155;">
-            ${art.checklist.map(c => `<li style="margin-bottom:4px;">${c}</li>`).join('')}
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:6px;">6. CHECKLIST TAS SIAGA &amp; PERSIAPAN SEBELUM MENGUNGSI</div>
+          <ol style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.6;">
+            ${art.checklist.map(c => `<li style="margin-bottom:6px;">${c}</li>`).join('')}
           </ol>
+        </div>
+        <div class="card" style="margin:0;background:#F8FAFC;">
+          <div style="font-size:11px;font-weight:800;color:#475569;letter-spacing:0.3px;margin-bottom:4px;">7. RUJUKAN DATA &amp; KETERBATASAN SISTEM</div>
+          <p style="margin:0;font-size:12px;color:#475569;line-height:1.55;">${art.rujukan_resmi || ''}</p>
         </div>
       `;
 

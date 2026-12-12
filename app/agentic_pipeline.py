@@ -109,28 +109,96 @@ def _build_deterministic_fallback(var_data: Dict[str, Any]) -> Dict[str, Any]:
     if len(sms_2g) > 160:
         sms_2g = sms_2g[:157] + "..."
 
+    elevasi = var_data.get("elevasi_mdpl", 0)
+    tipe = var_data.get("tipe_gunung", "Stratovulkan")
+    karakter = var_data.get(
+        "karakter_bahaya",
+        f"Aktivitas vulkanik {gunung} berpotensi menimbulkan awan panas, lontaran batu pijar, dan hujan abu.",
+    )
+    dampak_khusus = var_data.get(
+        "dampak_khusus",
+        "Waspadai bahaya sekunder berupa banjir lahar hujan pada sungai yang berhulu di puncak gunung.",
+    )
+    vd = var_data["kegempaan"]["vulkanik_dalam"]
+    gug = var_data["kegempaan"]["guguran"]
+    tremor = var_data["kegempaan"]["tremor_amplitudo_mm"]
+
     return {
         "pesan_5_detik": pesan_5_detik,
         "sms_2g": sms_2g,
         "sms_panjang": len(sms_2g),
         "artikel": {
-            "judul": f"Aktivitas {gunung} ({status}): Mengapa Area {r_main:g}-{r_sect:g} Km Harus Dikosongkan",
-            "bahasa_awam": (
-                f"Tercatat {var_data['kegempaan']['vulkanik_dalam']} gempa vulkanik dalam dan "
-                f"{var_data['kegempaan']['guguran']} guguran dengan amplitudo tremor {var_data['kegempaan']['tremor_amplitudo_mm']} mm. "
-                f"Artinya tekanan magma meningkat di bawah puncak dan berpotensi memicu awan panas atau hujan abu ke arah {arah}."
+            "judul": f"Analisis Bahaya & Panduan Mitigasi {gunung} ({status}): Area Larangan {r_main:g}-{r_sect:g} Km",
+            "ringkasan_profil": (
+                f"{gunung} ({var_data['lokasi']}, elevasi {elevasi} mdpl, tipe {tipe}) saat ini berada pada "
+                f"status {status} dengan kode penerbangan VONA {var_data['kode_vona']}."
             ),
+            "bahasa_awam": (
+                f"Berdasarkan pemantauan kegempaan terbaru, tercatat {vd} kali gempa vulkanik dalam, "
+                f"{gug} kali guguran, serta getaran tremor dengan amplitudo {tremor} mm dan kolom abu {var_data['kolom_abu']}. "
+                f"Dalam bahasa sehari-hari, data ini menunjukkan adanya dorongan tekanan magma dari kedalaman menuju kawah "
+                f"yang dapat memicu guguran material panas atau embusan abu vulkanik ke arah {arah}."
+            ),
+            "jenis_ancaman": [
+                {
+                    "judul": "1. Karakter Ancaman Primer Gunung Ini",
+                    "isi": karakter,
+                },
+                {
+                    "judul": "2. Ancaman Sekunder (Lahar Hujan & Dampak Lokal)",
+                    "isi": dampak_khusus,
+                },
+                {
+                    "judul": "3. Sebaran Abu Vulkanik & Gas Kawah",
+                    "isi": (
+                        f"Abu vulkanik dari kolom {var_data['kolom_abu']} mengandung partikel silika halus yang tajam "
+                        "serta berpotensi membawa gas belerang (SO2/H2S). Jarak pandang berkendara dapat turun drastis "
+                        "dan permukaan jalan menjadi licin saat abu bercampur hujan."
+                    ),
+                },
+            ],
+            "kesehatan_perlindungan": [
+                "Perlindungan Pernapasan: Gunakan masker N95/KN95 atau masker medis berlapis (atau kain basah dalam keadaan darurat), terutama bagi lansia, anak-anak, ibu hamil, dan penderita asma/ISPA.",
+                "Perlindungan Mata & Kulit: Pakai kacamata rapat (hindari lensa kontak karena abu dapat menggores kornea) serta baju lengan panjang saat keluar rumah.",
+                "Keamanan Air & Pangan: Tutup rapat penampungan air bersih, sumur terbuka, dan makanan agar tidak tercemar abu vulkanik asam.",
+                "Keamanan Bangunan: Bersihkan tumpukan abu tebal di atap rumah secara berkala (saat kondisi aman) karena abu basah sangat berat dan dapat merobohkan atap.",
+            ],
+            "tindakan_per_zona": [
+                {
+                    "zona": f"Zona Merah (0 - {r_sect:g} km / {arah})",
+                    "warna": "merah",
+                    "aksi": (
+                        "Wajib kosong dari seluruh aktivitas warga dan wisatawan. Segera mengungsi mengikuti arahan BPBD dan perangkat desa."
+                        if var_data["level_kode"] >= 3
+                        else "Dilarang keras mendaki atau beraktivitas mendekati kawah. Siagakan tas evakuasi dan pantau informasi resmi."
+                    ),
+                },
+                {
+                    "zona": f"Zona Kuning ({r_sect:g} - {r_sect + 2.5:g} km)",
+                    "warna": "kuning",
+                    "aksi": "Siaga penuh terhadap hujan abu dan lahar hujan di bantaran sungai. Siapkan dokumen penting dalam satu tas dan kenali jalur evakuasi tercepat.",
+                },
+                {
+                    "zona": f"Zona Hijau (> {r_sect + 2.5:g} km / Area Posko)",
+                    "warna": "hijau",
+                    "aksi": "Relatif aman dari awan panas langsung, namun tetap waspada sebaran hujan abu sesuai arah angin dan bantu penerimaan warga mengungsi.",
+                },
+            ],
             "mitigasi": [
                 f"Patuhi Area Larangan ({r_main:g}-{r_sect:g} km): Jauhi lereng dan lembah sungai yang berhulu di puncak.",
                 "Lindungi Diri dari Abu: Pakai masker N95 atau kain basah serta kacamata rapat saat beraktivitas di luar.",
-                "Waspada Lahar Hujan: Hindari bantaran sungai saat hujan turun di sekitar puncak gunung.",
+                "Waspada Lahar Hujan: Hindari bantaran dan jembatan sungai saat hujan turun di sekitar puncak gunung.",
             ],
             "posko": posko,
             "checklist": [
-                "Tas Siaga: KTP/KK, obat rutin, senter, air minum, dan pakaian ganti.",
-                "Keamanan Rumah: Matikan aliran listrik, cabut regulator gas, tutup ventilasi dari abu.",
-                "Prioritas Keluarga: Dahulukan lansia, balita, ibu hamil, dan penyandang disabilitas.",
+                "Tas Siaga Bencana: KTP/KK/surat penting dalam plastik kedap air, obat rutin pribadi, senter + baterai cadangan, air minum, makanan siap saji, dan pakaian ganti.",
+                "Keamanan Rumah Sebelum Pergi: Matikan MCB listrik utama, cabut regulator tabung gas, tutup rapat jendela/ventilasi dengan kain basah agar abu tidak masuk.",
+                "Prioritas Evakuasi Keluarga: Dahulukan lansia, balita, ibu hamil, dan penyandang disabilitas; nyalakan lampu kendaraan dan jaga kecepatan rendah jika turun hujan abu.",
             ],
+            "rujukan_resmi": (
+                f"Seluruh parameter status ({status}), koordinat, dan radius bahaya merujuk pada data MAGMA Indonesia, PVMBG "
+                "(https://magma.esdm.go.id). Sistem tidak memprediksi jam letusan; ikuti selalu instruksi resmi PVMBG dan BPBD setempat."
+            ),
         },
     }
 

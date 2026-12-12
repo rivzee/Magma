@@ -1,7 +1,8 @@
 """Backend proxy & cache client for MAGMA Indonesia API (PVMBG).
 
-Supports multi-volcano monitoring (G. Lewotobi Laki-laki, G. Merapi, G. Semeru, G. Bromo)
-with strict backend-only credentials, token reuse (<= 1 login/hour), and TTL caching (>= 10s).
+Covers 26 active Indonesian volcanoes across Sumatera, Jawa, Bali & Nusa Tenggara,
+Sulawesi, and Maluku with backend-only credentials, token reuse (<= 1 login/hour),
+and per-volcano TTL caching (>= 10s).
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
+
+from app.volcano_catalog import INDONESIA_VOLCANOES
 
 WITA = timezone(timedelta(hours=8))
 
@@ -24,134 +27,6 @@ OFFICIAL_DISCLAIMER = (
 
 def _now_wita_str() -> str:
     return datetime.now(WITA).strftime("%Y-%m-%d %H:%M WITA")
-
-
-DEMO_VOLCANOES: Dict[str, Dict[str, Any]] = {
-    "lewotobi": {
-        "id": "lewotobi",
-        "is_simulation": True,
-        "simulation_banner": "Mode Simulasi",
-        "gunung": "G. Lewotobi Laki-laki",
-        "lokasi": "Flores Timur, NTT",
-        "koordinat": {"lat": -8.5389, "lon": 122.7750},
-        "level_kode": 3,
-        "level_aktivitas": "Level III (Siaga)",
-        "kode_vona": "ORANGE",
-        "kolom_abu": "800 m Kelabu ke Barat Daya",
-        "kegempaan": {
-            "vulkanik_dalam": 8,
-            "guguran": 14,
-            "tremor_amplitudo_mm": 4.0,
-            "ringkasan": "14x Guguran, 8x Vulkanik Dalam, Tremor 4.0 mm",
-        },
-        "radius_utama_km": 5.0,
-        "radius_sektoral_km": 6.0,
-        "arah_sektoral": "Barat Daya - Timur Laut",
-        "arah_sektoral_kode": "BD-TL",
-        "sektor_sudut": [(195, 255), (15, 75)],
-        "posko_utama": "Posko SDK Kemiri, Desa Boru (7.2 km, di luar area bahaya). Siaga 24 Jam: Pusdalops BPBD Flores Timur & Pos PGA Lewotobi.",
-        "waktu_rilis": "2026-12-12 14:20 WITA",
-        "desa": [
-            {"id": "dulipali", "nama": "Desa Dulipali", "kecamatan": "Ile Bura", "lat": -8.5260, "lon": 122.7395, "arah": "Barat", "bts_data_ok": True},
-            {"id": "klatanlo", "nama": "Desa Klatanlo", "kecamatan": "Wulanggitang", "lat": -8.5688, "lon": 122.7465, "arah": "Barat Daya", "bts_data_ok": False},
-            {"id": "hokeng", "nama": "Desa Hokeng Jaya", "kecamatan": "Wulanggitang", "lat": -8.5735, "lon": 122.7540, "arah": "Barat Daya", "bts_data_ok": False},
-            {"id": "nawokote", "nama": "Desa Nawokote", "kecamatan": "Wulanggitang", "lat": -8.5780, "lon": 122.7380, "arah": "Barat Daya", "bts_data_ok": True},
-            {"id": "boru", "nama": "Desa Boru (Posko SDK Kemiri)", "kecamatan": "Wulanggitang", "lat": -8.5280, "lon": 122.7105, "arah": "Barat", "bts_data_ok": True, "is_posko": True},
-            {"id": "pululera", "nama": "Desa Pululera", "kecamatan": "Wulanggitang", "lat": -8.5010, "lon": 122.8165, "arah": "Timur Laut", "bts_data_ok": True},
-        ],
-    },
-    "merapi": {
-        "id": "merapi",
-        "is_simulation": True,
-        "simulation_banner": "Mode Simulasi",
-        "gunung": "G. Merapi",
-        "lokasi": "DI Yogyakarta & Jawa Tengah",
-        "koordinat": {"lat": -7.5407, "lon": 110.4457},
-        "level_kode": 3,
-        "level_aktivitas": "Level III (Siaga)",
-        "kode_vona": "ORANGE",
-        "kolom_abu": "600 m Putih-Kelabu ke Barat Daya",
-        "kegempaan": {
-            "vulkanik_dalam": 5,
-            "guguran": 29,
-            "tremor_amplitudo_mm": 3.2,
-            "ringkasan": "29x Guguran, 5x Vulkanik Dalam, Tremor 3.2 mm",
-        },
-        "radius_utama_km": 5.0,
-        "radius_sektoral_km": 7.0,
-        "arah_sektoral": "Selatan - Barat Daya",
-        "arah_sektoral_kode": "S-BD",
-        "sektor_sudut": [(175, 245)],
-        "posko_utama": "Barak Pengungsian Glagaharjo & Pakem, Sleman (8.5 km di luar area bahaya). Siaga 24 Jam: BPPTKG Yogyakarta & BPBD Sleman.",
-        "waktu_rilis": "2026-12-12 13:45 WIB",
-        "desa": [
-            {"id": "glagaharjo", "nama": "Desa Glagaharjo", "kecamatan": "Cangkringan", "lat": -7.6020, "lon": 110.4560, "arah": "Selatan", "bts_data_ok": True, "is_posko": True},
-            {"id": "kalitengah", "nama": "Dusun Kalitengah Lor", "kecamatan": "Cangkringan", "lat": -7.5840, "lon": 110.4520, "arah": "Selatan", "bts_data_ok": False},
-            {"id": "turgo", "nama": "Dusun Turgo", "kecamatan": "Pakem", "lat": -7.5865, "lon": 110.4220, "arah": "Barat Daya", "bts_data_ok": True},
-            {"id": "tlogolele", "nama": "Desa Tlogolele", "kecamatan": "Selo", "lat": -7.5230, "lon": 110.4090, "arah": "Barat Laut", "bts_data_ok": True},
-        ],
-    },
-    "semeru": {
-        "id": "semeru",
-        "is_simulation": True,
-        "simulation_banner": "Mode Simulasi",
-        "gunung": "G. Semeru",
-        "lokasi": "Lumajang & Malang, Jawa Timur",
-        "koordinat": {"lat": -8.1077, "lon": 112.9224},
-        "level_kode": 2,
-        "level_aktivitas": "Level II (Waspada)",
-        "kode_vona": "ORANGE",
-        "kolom_abu": "500 m Putih-Kelabu ke Tenggara",
-        "kegempaan": {
-            "vulkanik_dalam": 3,
-            "guguran": 18,
-            "tremor_amplitudo_mm": 2.4,
-            "ringkasan": "18x Guguran, 3x Vulkanik Dalam, Tremor 2.4 mm",
-        },
-        "radius_utama_km": 3.0,
-        "radius_sektoral_km": 8.0,
-        "arah_sektoral": "Tenggara (Besuk Kobokan)",
-        "arah_sektoral_kode": "TG",
-        "sektor_sudut": [(110, 160)],
-        "posko_utama": "Posko Pengungsian Candipuro, Lumajang (10.5 km di luar jalur lahar). Siaga 24 Jam: Pos PGA Semeru & BPBD Lumajang.",
-        "waktu_rilis": "2026-12-12 12:30 WIB",
-        "desa": [
-            {"id": "supiturang", "nama": "Desa Supiturang", "kecamatan": "Pronojiwo", "lat": -8.1650, "lon": 112.9760, "arah": "Tenggara", "bts_data_ok": False},
-            {"id": "sumberwuluh", "nama": "Desa Sumberwuluh", "kecamatan": "Candipuro", "lat": -8.1790, "lon": 113.0010, "arah": "Tenggara", "bts_data_ok": True},
-            {"id": "candipuro", "nama": "Posko Candipuro", "kecamatan": "Candipuro", "lat": -8.1480, "lon": 113.0120, "arah": "Timur", "bts_data_ok": True, "is_posko": True},
-        ],
-    },
-    "bromo": {
-        "id": "bromo",
-        "is_simulation": True,
-        "simulation_banner": "Mode Simulasi",
-        "gunung": "G. Bromo",
-        "lokasi": "Probolinggo & Pasuruan, Jawa Timur",
-        "koordinat": {"lat": -7.9425, "lon": 112.9530},
-        "level_kode": 2,
-        "level_aktivitas": "Level II (Waspada)",
-        "kode_vona": "YELLOW",
-        "kolom_abu": "250 m Putih Tipis ke Barat",
-        "kegempaan": {
-            "vulkanik_dalam": 2,
-            "guguran": 0,
-            "tremor_amplitudo_mm": 1.5,
-            "ringkasan": "0x Guguran, 2x Vulkanik Dalam, Tremor 1.5 mm",
-        },
-        "radius_utama_km": 1.0,
-        "radius_sektoral_km": 2.0,
-        "arah_sektoral": "Kaldera Laut Pasir",
-        "arah_sektoral_kode": "KLP",
-        "sektor_sudut": [(240, 310)],
-        "posko_utama": "Pos Pantau Cemoro Lawang, Probolinggo (3.6 km di luar kawah aktif). Siaga 24 Jam: Pos PGA Bromo & BPBD Probolinggo.",
-        "waktu_rilis": "2026-12-12 12:00 WIB",
-        "desa": [
-            {"id": "ngadisari", "nama": "Desa Ngadisari", "kecamatan": "Sukapura", "lat": -7.9160, "lon": 112.9630, "arah": "Utara", "bts_data_ok": True, "is_posko": True},
-            {"id": "cemoro", "nama": "Cemoro Lawang", "kecamatan": "Sukapura", "lat": -7.9245, "lon": 112.9610, "arah": "Timur Laut", "bts_data_ok": True},
-            {"id": "wonokitri", "nama": "Desa Wonokitri", "kecamatan": "Tosari", "lat": -7.9050, "lon": 112.9110, "arah": "Barat Laut", "bts_data_ok": True},
-        ],
-    },
-}
 
 
 class MagmaApiClient:
@@ -174,11 +49,13 @@ class MagmaApiClient:
             {
                 "id": vid,
                 "gunung": v["gunung"],
+                "wilayah": v["wilayah"],
                 "lokasi": v["lokasi"],
+                "elevasi_mdpl": v["elevasi_mdpl"],
                 "level_kode": v["level_kode"],
                 "level_aktivitas": v["level_aktivitas"],
             }
-            for vid, v in DEMO_VOLCANOES.items()
+            for vid, v in INDONESIA_VOLCANOES.items()
         ]
 
     async def _ensure_bearer_token(self) -> Optional[str]:
@@ -202,7 +79,7 @@ class MagmaApiClient:
 
     async def get_latest_var(self, volcano_id: str = "lewotobi", force_refresh: bool = False) -> Dict[str, Any]:
         vid = volcano_id.strip().lower()
-        if vid not in DEMO_VOLCANOES:
+        if vid not in INDONESIA_VOLCANOES:
             vid = "lewotobi"
         now = time.time()
 
@@ -226,12 +103,12 @@ class MagmaApiClient:
                     )
                     resp.raise_for_status()
                     raw = resp.json()
-                    payload = raw.get("data", raw) if isinstance(raw, dict) else dict(DEMO_VOLCANOES[vid])
+                    payload = raw.get("data", raw) if isinstance(raw, dict) else dict(INDONESIA_VOLCANOES[vid])
                     payload["is_simulation"] = False
             except Exception:
-                payload = dict(DEMO_VOLCANOES[vid])
+                payload = dict(INDONESIA_VOLCANOES[vid])
         else:
-            payload = dict(DEMO_VOLCANOES[vid])
+            payload = dict(INDONESIA_VOLCANOES[vid])
 
         self._cache[vid] = (now, payload)
         return self._wrap_attribution(payload, 0.0)
