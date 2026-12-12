@@ -1,0 +1,19 @@
+# Video renders & audio assets (keep local only)
+video/
+*.mp4
+*.wav
+*.mp3
+
+# Secrets & environment variables (Pasal 7.1 MAGMA Hackathon)
+.env
+.env.local
+.env.*.local
+
+# Build & runtime caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+dist/
+build/
