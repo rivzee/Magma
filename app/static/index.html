@@ -622,6 +622,9 @@
     }
 
     async function loadDashboard() {
+      const url = `/api/dashboard?volcano=${encodeURIComponent(CURRENT_VOLCANO)}&simulate_hallucination=${SIMULATE_HALLUCINATION}`;
+      const res = await fetch(url);
+      STATE = await res.json();
       const sel = document.getElementById('volcanoSelect');
       if (sel && sel.dataset.populated !== '1' && STATE.volcanoes) {
         const byRegion = {};
@@ -637,9 +640,6 @@
         sel.dataset.populated = '1';
       }
       if (sel) sel.value = CURRENT_VOLCANO;
-      const url = `/api/dashboard?volcano=${encodeURIComponent(CURRENT_VOLCANO)}&simulate_hallucination=${SIMULATE_HALLUCINATION}`;
-      const res = await fetch(url);
-      STATE = await res.json();
       const v = STATE.var;
       const fc = STATE.stage3_fact_checker;
       const out = fc.output_terverifikasi;
