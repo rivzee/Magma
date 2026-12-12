@@ -111,58 +111,6 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return round(2 * r * math.asin(math.sqrt(a)), 2)
 
 
-def classify_point(lat: float, lon: float, var_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Classify a citizen GPS point into official KRB zone & plain-language risk label."""
-    k = var_data["koordinat"]
-    dist = haversine_km(k["lat"], k["lon"], lat, lon)
-    r_main = float(var_data["radius_utama_km"])
-    r_sect = float(var_data["radius_sektoral_km"])
-
-    if dist <= r_main:
-        return {
-            "jarak_km": dist,
-            "zona_teknis": "KRB III",
-            "label_awam": "ZONA BAHAYA TINGGI - WAJIB MENGUNGSI",
-            "level_risiko": "tinggi",
-            "pesan_awam": (
-                f"Posisi Anda berjarak {dist} km dari kawah (masuk area larangan {r_main:g} km). "
-                "Segera mengungsi lewat jalur aman menuju Posko SDK Kemiri / Desa Boru (7.2 km)."
-            ),
-        }
-    if dist <= r_sect:
-        return {
-            "jarak_km": dist,
-            "zona_teknis": "KRB III (Sektoral)",
-            "label_awam": "ZONA BAHAYA - WAJIB MENGUNGSI",
-            "level_risiko": "tinggi",
-            "pesan_awam": (
-                f"Posisi Anda berjarak {dist} km dari kawah (masuk area bahaya awan panas {r_sect:g} km). "
-                "Segera mengungsi lewat jalur aman ke Posko SDK Kemiri / Desa Boru (7.2 km)."
-            ),
-        }
-    if dist <= 7.0:
-        return {
-            "jarak_km": dist,
-            "zona_teknis": "KRB II",
-            "label_awam": "ZONA WASPADA - SIAPKAN TAS SIAGA",
-            "level_risiko": "sedang",
-            "pesan_awam": (
-                f"Posisi Anda berjarak {dist} km dari kawah. Waspadai hujan abu dan aliran lahar hujan di sungai. "
-                "Siapkan masker, dokumen penting, dan pantau pembaruan resmi PVMBG."
-            ),
-        }
-    return {
-        "jarak_km": dist,
-        "zona_teknis": "Zona Posko / Aman",
-        "label_awam": "DI LUAR AREA BAHAYA UTAMA",
-        "level_risiko": "rendah",
-        "pesan_awam": (
-            f"Posisi Anda berjarak {dist} km dari kawah (di luar radius bahaya {r_sect:g} km). "
-            "Tetap waspada terhadap sebaran abu vulkanik sesuai arah angin."
-        ),
-    }
-
-
 def stage1_watcher_geoparser(var_data: Dict[str, Any]) -> Dict[str, Any]:
     """Stage 1: Parse VAR payload and compute village distances & failover flags."""
     k = var_data["koordinat"]
@@ -344,47 +292,3 @@ def stage3_fact_checker(var_data: Dict[str, Any], draft: Dict[str, Any]) -> Dict
         "checks": checks,
         "output_terverifikasi": final_output,
     }
-
-
-def answer_citizen_question(question: str, var_data: Dict[str, Any]) -> Tuple[str, bool]:
-    """2-way citizen Q&A strictly grounded in PVMBG SOP + zero eruption-time prediction."""
-    q = question.strip().lower()
-
-    # Guardrail: Refuse eruption-time prediction (any phrasing)
-    if re.search(r"(kapan|jam berapa|pukul berapa|besok|prediksi|perkiraan).*(meletus|erupsi|letusan)", q) or re.search(
-        r"(meletus|erupsi).*(kapan|jam berapa|pukul berapa|besok)", q
-    ):
-        return (
-            "Maaf, sesuai ketentuan PVMBG, sistem tidak dapat dan tidak boleh memprediksi jam atau waktu letusan gunung api. "
-            f"Saat ini status {var_data['gunung']} adalah {var_data['level_aktivitas']} (Sumber: MAGMA Indonesia, PVMBG). "
-            f"Warga dalam jarak {var_data['radius_utama_km']:g}-{var_data['radius_sektoral_km']:g} km diimbau segera mengungsi ke Posko Boru.",
-            True,
-        )
-
-    if any(k in q for k in ("motor", "kendaraan", "hujan abu", "abu", "masker")):
-        return (
-            "Aman dengan proteksi penuh: pakai masker N95 atau kain basah, kacamata rapat, jaket lengan panjang, "
-            "dan nyalakan lampu motor karena jarak pandang berkurang akibat abu. Kurangi kecepatan dan jauhi lembah sungai menuju Posko Boru (7.2 km).",
-            False,
-        )
-
-    if any(k in q for k in ("posko", "mengungsi", "evakuasi", "aman", "rute")):
-        return (
-            "Titik pengungsian aman terdekat berada di Posko SDK Kemiri, Desa Boru (7.2 km di luar area bahaya). "
-            "Gunakan jalur utama yang menjauhi aliran sungai berhulu di puncak, dan dahulukan lansia, balita, serta ibu hamil.",
-            False,
-        )
-
-    if any(k in q for k in ("lahar", "sungai", "hujan")):
-        return (
-            "Waspada bahaya lahar hujan! Jika turun hujan di sekitar puncak, segera jauhi bantaran dan jembatan sungai "
-            "yang berhulu di puncak Gunung Lewotobi Laki-laki karena material vulkanik dapat terbawa arus deras.",
-            False,
-        )
-
-    return (
-        f"Status terkini {var_data['gunung']}: {var_data['level_aktivitas']} (Sumber: MAGMA Indonesia, PVMBG, {var_data['waktu_rilis']}). "
-        f"Jauhi area bahaya {var_data['radius_utama_km']:g} km keliling kawah dan {var_data['radius_sektoral_km']:g} km arah {var_data['arah_sektoral']}. "
-        "Anda dapat menanyakan panduan hujan abu, rute posko aman, atau kirim lokasi GPS Anda.",
-        False,
-    )
