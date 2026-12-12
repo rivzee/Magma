@@ -199,15 +199,9 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
     )
     pd.text(
         (MAP_X, fy + 24),
-        "Sumber: MAGMA Indonesia, PVMBG  |  Peta dasar: © OpenStreetMap contributors (ODbL)",
+        "Sumber: MAGMA Indonesia, PVMBG (Bukan kanal peringatan resmi PVMBG)  |  Peta: © OpenStreetMap (ODbL)",
         font=f_sub,
         fill=(71, 85, 105, 255),
-    )
-    pd.text(
-        (MAP_X, fy + 44),
-        "Disclaimer (Pasal 8.1): Aplikasi independen open source, bukan kanal peringatan resmi PVMBG & tidak memprediksi jam letusan.",
-        font=f_b11,
-        fill=(154, 52, 18, 255),
     )
 
     buf = io.BytesIO()

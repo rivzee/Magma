@@ -59,24 +59,14 @@
     .nav-tab:hover { border-color: #94A3B8; background: #F8FAFC; }
     .nav-tab.active { background: #FFF7ED; border-color: var(--lv3-cta); color: var(--lv3-cta); }
     .sim-pill {
-      background: #EFF6FF; border: 1px solid #93C5FD; color: #1E3A8A;
-      font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+      background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155;
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px;
     }
-    .alert-strip {
-      background: #FFF7ED; border-bottom: 1px solid #FDBA74;
-      padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 12px; font-size: 13px;
-    }
-    .level-pill {
-      background: var(--lv3); border: 1px solid var(--lv3-cta); color: #0F172A;
-      font-weight: 800; font-size: 12px; padding: 4px 12px; border-radius: 8px;
-    }
-    .disclaimer-bar {
-      background: #0F172A; color: #E2E8F0;
-      padding: 8px 24px; font-size: 12px;
+    .site-footer {
+      max-width: 1400px; margin: 0 auto 28px; padding: 14px 24px 0;
+      border-top: 1px solid var(--border); font-size: 11px; color: var(--muted);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
     }
-    .disclaimer-bar strong { color: #FDBA74; }
 
     .container { max-width: 1400px; margin: 20px auto; padding: 0 24px 40px; }
     .view { display: none; }
@@ -232,22 +222,8 @@
       <button class="nav-tab active" onclick="switchTab('citizen', this)">Saluran &amp; Artikel Siaga</button>
       <button class="nav-tab" onclick="switchTab('ai', this)">Pipeline Agentic AI &amp; API MAGMA</button>
     </nav>
-    <div class="sim-pill" id="modeBadge">[DATA SIMULASI DEMO - VAR PVMBG]</div>
+    <div class="sim-pill" id="modeBadge">Simulasi</div>
   </header>
-
-  <div class="alert-strip">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
-      <strong id="topVolcano">G. Lewotobi Laki-laki (Flores Timur, NTT)</strong>
-      <span style="font-family:Consolas,monospace;color:#475569;" id="topCoords">-8.5389, 122.7750</span>
-    </div>
-    <div style="color:#9A3412;font-weight:700;" id="topRilis">Rilis: 2026-12-12 14:20 WITA | Steril 5.0 km &amp; Sektoral 6.0 km BD-TL</div>
-  </div>
-
-  <div class="disclaimer-bar">
-    <span><strong>Sumber:</strong> MAGMA Indonesia, PVMBG | <span id="cacheInfo">Cache aktif</span></span>
-    <span><strong>Disclaimer (Pasal 8.1):</strong> Aplikasi independen open source, bukan kanal peringatan resmi PVMBG &amp; tidak memprediksi jam letusan.</span>
-  </div>
 
   <main class="container">
     <!-- TAB 1 (DEFAULT): SALURAN WHATSAPP 1-ARAH + PORTAL DETAIL ARTIKEL & PETA -->
@@ -264,9 +240,6 @@
             <span style="background:rgba(255,255,255,0.18);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:700;">IKUTI</span>
           </div>
           <div class="phone-chat">
-            <div style="align-self:center;background:#FFF;border:1px solid #CBD5E1;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;color:#475569;">
-              Hari Ini
-            </div>
             <div class="bubble-bot">
               <div style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
                 <span>SIAGA LEVEL III : G. LEWOTOBI</span><span>14:20</span>
@@ -303,10 +276,7 @@
         <div id="portalDetail">
           <div class="card" style="border-top:4px solid var(--lv3-cta);">
             <div class="card-head">
-              <div>
-                <span class="badge b-orange">DETAIL AKTIVITAS &amp; PANDUAN MITIGASI</span>
-                <h2 style="margin:6px 0 0;font-size:20px;" id="portalHeadline">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</h2>
-              </div>
+              <h2 style="margin:0;font-size:20px;" id="portalHeadline">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a class="btn btn-sec" href="/api/poster.png" download="siaga-magma-poster-lewotobi.png">Unduh Poster PNG</a>
                 <button class="btn btn-sec" onclick="saveOfflineArticle()">Simpan Offline</button>
@@ -387,8 +357,8 @@
               <span class="badge b-green">CACHE AKTIF</span>
             </div>
             <div id="varKvList"></div>
-            <div style="font-size:11px;color:#475569;margin-top:8px;">
-              Kredensial App ID &amp; Secret Key tersimpan khusus di <code>.env</code> server (Pasal 2.5-2.6). Polling dibatasi &gt;= 10 detik.
+            <div style="font-size:11px;color:#475569;margin-top:8px;" id="cacheInfo">
+              Kredensial API tersimpan khusus di <code>.env</code> server. Polling dibatasi &gt;= 10 detik.
             </div>
           </div>
         </div>
@@ -437,7 +407,7 @@
         <div>
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">3. Terbitkan ke Saluran (Auth Pasal 7.1)</h2>
+              <h2 class="card-title">3. Terbitkan ke Saluran</h2>
               <span class="badge b-green">SIAP SIAR</span>
             </div>
             <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Token Operator (<code>X-Operator-Token</code>)</label>
@@ -455,6 +425,11 @@
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <span>Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> &bull; <span id="footerUpdate">Diperbarui 14:20 WITA</span></span>
+    <span>Aplikasi independen open source, bukan kanal peringatan resmi PVMBG.</span>
+  </footer>
 
   <div class="toast" id="toast"></div>
 
@@ -584,12 +559,9 @@
       const fc = STATE.stage3_fact_checker;
       const out = fc.output_terverifikasi;
 
-      document.getElementById('modeBadge').textContent = v.is_simulation ? v.simulation_banner : 'API MAGMA LIVE';
-      document.getElementById('topLevel').textContent = v.level_aktivitas.toUpperCase();
-      document.getElementById('topVolcano').textContent = `${v.gunung} (${v.lokasi})`;
-      document.getElementById('topCoords').textContent = `${v.koordinat.lat}, ${v.koordinat.lon}`;
-      document.getElementById('topRilis').textContent = `Rilis: ${v.waktu_rilis} | Steril ${v.radius_utama_km} km & Sektoral ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}`;
-      document.getElementById('cacheInfo').textContent = `Update: ${v.atribusi.waktu_diperbarui} (Usia cache: ${v.atribusi.usia_cache_detik} dtk)`;
+      document.getElementById('modeBadge').textContent = v.is_simulation ? 'Simulasi' : 'Live API';
+      document.getElementById('cacheInfo').textContent = `Cache aktif (${v.atribusi.usia_cache_detik} dtk) • Kredensial API tersimpan khusus di .env server.`;
+      document.getElementById('footerUpdate').textContent = `Diperbarui ${v.atribusi.waktu_diperbarui}`;
 
       const kvs = [
         ['gunung', v.gunung],
