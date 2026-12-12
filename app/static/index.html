@@ -212,6 +212,15 @@
 
     .map-wrap { position: relative; }
     #detailMap { height: 350px; width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    #indonesiaMap { height: 380px; width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .stat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .dir-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 1080px) { .stat-grid-4 { grid-template-columns: repeat(2, 1fr); } .dir-grid { grid-template-columns: 1fr; } }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .filter-bar input { flex: 1; min-width: 200px; }
+    .filter-bar select { width: auto; padding: 9px 12px; border: 1px solid #94A3B8; border-radius: 8px; font-size: 13px; background: #FFF; }
+    .clickable-row { cursor: pointer; transition: background-color 120ms ease; }
+    .clickable-row:hover { background: #FFF7ED; }
     .map-float-legend {
       position: absolute; bottom: 26px; left: 12px; z-index: 420;
       background: rgba(255, 255, 255, 0.94); border: 1px solid #CBD5E1;
@@ -253,8 +262,9 @@
       </div>
     </div>
     <nav class="nav-tabs">
-      <button class="nav-tab active" onclick="switchTab('citizen', this)">Saluran &amp; Artikel Siaga</button>
-      <button class="nav-tab" onclick="switchTab('ai', this)">Pipeline Agentic AI &amp; API MAGMA</button>
+      <button class="nav-tab active" id="tabBtn-citizen" onclick="switchTab('citizen', this)">Saluran &amp; Artikel Siaga</button>
+      <button class="nav-tab" id="tabBtn-directory" onclick="switchTab('directory', this)">Direktori &amp; Riwayat Nusantara (68 Gunung)</button>
+      <button class="nav-tab" id="tabBtn-ai" onclick="switchTab('ai', this)">Pipeline Agentic AI &amp; API MAGMA</button>
     </nav>
     <div class="sim-pill"><span class="sim-dot"></span><span id="modeBadge">Mode Simulasi</span></div>
   </header>
@@ -263,7 +273,7 @@
   <div class="alert-strip">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <select id="volcanoSelect" class="volc-select" onchange="onVolcanoChange(this.value)" aria-label="Pilih Gunung Api Indonesia">
-        <option value="lewotobi">Memuat 26 gunung api Indonesia...</option>
+        <option value="lewotobi">Memuat 68 gunung api Indonesia...</option>
       </select>
       <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
       <span class="coord-chip" id="topCoords">-8.5389, 122.7750</span>
@@ -400,7 +410,82 @@
       </div>
     </section>
 
-    <!-- TAB 2: PIPELINE AGENTIC AI & API MAGMA -->
+    <!-- TAB 2: DIREKTORI 68 GUNUNG API INDONESIA & RIWAYAT NASIONAL -->
+    <section id="view-directory" class="view">
+      <div class="stat-grid-4">
+        <div class="card clickable-row" style="margin:0;border-left:4px solid #0F172A;" onclick="setDirLevelFilter('all')">
+          <div class="inatews-metric-lbl">Total Gunung Aktif Tipe A</div>
+          <div class="inatews-metric-val" id="statTotal">68 Gunung</div>
+          <div class="inatews-metric-sub">Klik untuk tampilkan semua</div>
+        </div>
+        <div class="card clickable-row" style="margin:0;background:#F48C56;border-color:#C2410C;" onclick="setDirLevelFilter('3')">
+          <div class="inatews-metric-lbl" style="color:#0F172A;">Level III (Siaga)</div>
+          <div class="inatews-metric-val" id="statSiaga">-</div>
+          <div class="inatews-metric-sub" style="color:#0F172A;">Filter gunung Siaga</div>
+        </div>
+        <div class="card clickable-row" style="margin:0;background:#FACC15;border-color:#CA8A04;" onclick="setDirLevelFilter('2')">
+          <div class="inatews-metric-lbl" style="color:#0F172A;">Level II (Waspada)</div>
+          <div class="inatews-metric-val" id="statWaspada">-</div>
+          <div class="inatews-metric-sub" style="color:#0F172A;">Filter gunung Waspada</div>
+        </div>
+        <div class="card clickable-row" style="margin:0;background:#46B538;border-color:#2F8524;" onclick="setDirLevelFilter('1')">
+          <div class="inatews-metric-lbl" style="color:#0F172A;">Level I (Normal)</div>
+          <div class="inatews-metric-val" id="statNormal">-</div>
+          <div class="inatews-metric-sub" style="color:#0F172A;">Filter gunung Normal</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:8px;">
+          <h2 class="card-title">Peta Sebaran 68 Gunung Api Aktif Indonesia (Klik Titik untuk Buka Artikel &amp; Peta Bahaya)</h2>
+          <span class="badge b-blue" id="dirCountBadge">68 ditampilkan</span>
+        </div>
+        <div id="indonesiaMap"></div>
+      </div>
+
+      <div class="dir-grid">
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <h2 class="card-title">Direktori Semua Gunung Api Aktif Indonesia</h2>
+          </div>
+          <div class="filter-bar">
+            <input id="dirSearch" placeholder="Cari nama gunung atau provinsi (mis. Merapi, Sinabung, NTT)..." oninput="renderDirectory()" />
+            <select id="dirRegion" onchange="renderDirectory()">
+              <option value="all">Semua Wilayah</option>
+              <option value="Sumatera">Sumatera</option>
+              <option value="Jawa">Jawa</option>
+              <option value="Bali &amp; Nusa Tenggara">Bali &amp; Nusa Tenggara</option>
+              <option value="Sulawesi">Sulawesi</option>
+              <option value="Maluku">Maluku</option>
+            </select>
+            <select id="dirLevel" onchange="renderDirectory()">
+              <option value="all">Semua Status</option>
+              <option value="3">Level III (Siaga)</option>
+              <option value="2">Level II (Waspada)</option>
+              <option value="1">Level I (Normal)</option>
+            </select>
+          </div>
+          <div style="max-height:460px;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr><th>Gunung Api &amp; Lokasi</th><th>Wilayah</th><th>Status</th><th>Radius</th></tr>
+              </thead>
+              <tbody id="dirTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <h2 class="card-title">Riwayat Pembaruan Nasional (Lintas Gunung)</h2>
+            <span class="badge b-orange">TERBARU</span>
+          </div>
+          <div id="nationalHistoryList" style="display:grid;gap:8px;max-height:515px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PIPELINE AGENTIC AI & API MAGMA -->
     <section id="view-ai" class="view">
       <div class="grid-3">
         <div>
@@ -491,8 +576,107 @@
   <script>
     let STATE = null;
     let DETAIL_MAP = null;
+    let INDONESIA_MAP = null;
+    let INDONESIA_MARKERS = [];
+    let NATIONAL_HISTORY = null;
     let CURRENT_VOLCANO = new URLSearchParams(window.location.search).get('volcano') || 'lewotobi';
     let SIMULATE_HALLUCINATION = false;
+
+    function openVolcanoFromDirectory(vid) {
+      CURRENT_VOLCANO = vid;
+      SIMULATE_HALLUCINATION = false;
+      switchTab('citizen', document.getElementById('tabBtn-citizen'));
+      loadDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDirLevelFilter(lvl) {
+      document.getElementById('dirLevel').value = lvl;
+      renderDirectory();
+    }
+
+    async function loadDirectoryTab() {
+      if (!NATIONAL_HISTORY) {
+        const r = await fetch('/api/history');
+        NATIONAL_HISTORY = await r.json();
+        document.getElementById('statTotal').textContent = `${NATIONAL_HISTORY.total_gunung} Gunung`;
+        document.getElementById('statSiaga').textContent = `${NATIONAL_HISTORY.ringkasan_level.siaga} Gunung`;
+        document.getElementById('statWaspada').textContent = `${NATIONAL_HISTORY.ringkasan_level.waspada} Gunung`;
+        document.getElementById('statNormal').textContent = `${NATIONAL_HISTORY.ringkasan_level.normal} Gunung`;
+
+        document.getElementById('nationalHistoryList').innerHTML = NATIONAL_HISTORY.riwayat_nasional.map(h => {
+          const bCls = h.level_kode >= 4 ? 'b-red' : (h.level_kode === 3 ? 'b-orange' : (h.level_kode === 2 ? 'b-blue' : 'b-green'));
+          return `
+            <div class="clickable-row" onclick="openVolcanoFromDirectory('${h.volcano_id}')" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                <strong style="font-size:12.5px;">${h.gunung}</strong>
+                <span class="badge ${bCls}">${h.status}</span>
+              </div>
+              <div style="font-size:11px;color:#475569;margin-bottom:4px;">${h.waktu} &bull; ${h.lokasi}</div>
+              <div style="font-size:12px;color:#1E293B;">${h.ringkasan}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      renderDirectory();
+    }
+
+    function renderDirectory() {
+      if (!STATE || !STATE.volcanoes) return;
+      const q = (document.getElementById('dirSearch').value || '').trim().toLowerCase();
+      const reg = document.getElementById('dirRegion').value;
+      const lvl = document.getElementById('dirLevel').value;
+
+      const filtered = STATE.volcanoes.filter(v => {
+        if (reg !== 'all' && v.wilayah !== reg) return false;
+        if (lvl !== 'all' && String(v.level_kode) !== lvl) return false;
+        if (q && !(v.gunung.toLowerCase().includes(q) || v.lokasi.toLowerCase().includes(q) || v.wilayah.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      filtered.sort((a, b) => b.level_kode - a.level_kode || a.gunung.localeCompare(b.gunung));
+      document.getElementById('dirCountBadge').textContent = `${filtered.length} ditampilkan`;
+
+      document.getElementById('dirTableBody').innerHTML = filtered.map(v => {
+        const bCls = v.level_kode >= 4 ? 'b-red' : (v.level_kode === 3 ? 'b-orange' : (v.level_kode === 2 ? 'b-blue' : 'b-green'));
+        return `
+          <tr class="clickable-row" onclick="openVolcanoFromDirectory('${v.id}')">
+            <td><strong>${v.gunung}</strong><br /><span style="color:#64748B;font-size:11px;">${v.lokasi} (${v.elevasi_mdpl} mdpl)</span></td>
+            <td style="font-size:11px;">${v.wilayah}</td>
+            <td><span class="badge ${bCls}">${v.level_aktivitas}</span></td>
+            <td style="font-family:Consolas,monospace;font-size:11px;">${v.radius_utama_km}-${v.radius_sektoral_km} km</td>
+          </tr>
+        `;
+      }).join('');
+
+      if (!INDONESIA_MAP) {
+        INDONESIA_MAP = L.map('indonesiaMap').setView([-2.2, 118.0], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 14,
+          attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
+        }).addTo(INDONESIA_MAP);
+      } else {
+        INDONESIA_MAP.invalidateSize();
+      }
+      INDONESIA_MARKERS.forEach(m => INDONESIA_MAP.removeLayer(m));
+      INDONESIA_MARKERS = [];
+
+      const colMap = { 1: '#46B538', 2: '#EAB308', 3: '#EA580C', 4: '#DC2626' };
+      filtered.forEach(v => {
+        const mk = L.circleMarker([v.lat, v.lon], {
+          radius: v.level_kode >= 3 ? 8 : 6,
+          color: '#FFFFFF',
+          fillColor: colMap[v.level_kode] || '#46B538',
+          fillOpacity: 0.95,
+          weight: 1.5
+        }).addTo(INDONESIA_MAP);
+        mk.bindPopup(
+          `<strong>${v.gunung}</strong> (${v.elevasi_mdpl} mdpl)<br />` +
+          `${v.lokasi}<br />Status: <strong>${v.level_aktivitas}</strong><br />` +
+          `<button onclick="openVolcanoFromDirectory('${v.id}')" style="margin-top:6px;background:#C2410C;color:#FFF;border:0;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11px;">Buka Artikel &amp; Peta Bahaya</button>`
+        );
+        INDONESIA_MARKERS.push(mk);
+      });
+    }
 
     function onVolcanoChange(vid) {
       CURRENT_VOLCANO = vid;
@@ -519,6 +703,7 @@
       document.getElementById('view-' + id).classList.add('active');
       if (btn) btn.classList.add('active');
       if (id === 'citizen') setTimeout(initDetailMap, 80);
+      if (id === 'directory') setTimeout(loadDirectoryTab, 80);
     }
 
     function makeSectorPolygon(lat, lon, radiusKm, startDeg, endDeg) {
@@ -781,8 +966,19 @@
             ${art.checklist.map(c => `<li style="margin-bottom:6px;">${c}</li>`).join('')}
           </ol>
         </div>
+        <div class="card" style="margin:0;">
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">7. RIWAYAT KRONOLOGI RILIS AKTIVITAS (${v.gunung.toUpperCase()})</div>
+          <div style="display:grid;gap:8px;">
+            ${(art.riwayat_rilis || []).map(r => `
+              <div style="background:#F8FAFC;border-left:3px solid #C2410C;border-radius:6px;padding:8px 10px;">
+                <div style="font-size:11px;font-weight:700;color:#0F172A;">${r.waktu} &bull; ${r.status}</div>
+                <div style="font-size:12px;color:#334155;margin-top:2px;">${r.ringkasan}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
         <div class="card" style="margin:0;background:#F8FAFC;">
-          <div style="font-size:11px;font-weight:800;color:#475569;letter-spacing:0.3px;margin-bottom:4px;">7. RUJUKAN DATA &amp; KETERBATASAN SISTEM</div>
+          <div style="font-size:11px;font-weight:800;color:#475569;letter-spacing:0.3px;margin-bottom:4px;">8. RUJUKAN DATA &amp; KETERBATASAN SISTEM</div>
           <p style="margin:0;font-size:12px;color:#475569;line-height:1.55;">${art.rujukan_resmi || ''}</p>
         </div>
       `;

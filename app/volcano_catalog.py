@@ -37,6 +37,24 @@ def _v(
     desa: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
     lvl_map = {1: "Level I (Normal)", 2: "Level II (Waspada)", 3: "Level III (Siaga)", 4: "Level IV (Awas)"}
+    tz_lbl = waktu.split()[-1] if waktu else "WIB"
+    riwayat = [
+        {
+            "waktu": waktu,
+            "status": lvl_map[level_kode],
+            "ringkasan": f"Kolom abu {kolom_abu}. Radius bahaya {r_main:g} km & sektoral {r_sect:g} km ({arah_sect}).",
+        },
+        {
+            "waktu": f"2026-12-12 06:00 {tz_lbl}",
+            "status": lvl_map[level_kode],
+            "ringkasan": f"Kegempaan terekam {max(0, guguran - 3)}x guguran dan {max(0, vd - 1)}x vulkanik dalam; tremor {max(0.2, round(tremor - 0.3, 1))} mm.",
+        },
+        {
+            "waktu": f"2026-12-11 18:00 {tz_lbl}",
+            "status": lvl_map[max(1, level_kode - 1)] if level_kode >= 3 else lvl_map[level_kode],
+            "ringkasan": f"Pemantauan rutin Pos PGA {gunung}: aktivitas permukaan teramati dalam batas rekomendasi PVMBG.",
+        },
+    ]
     return {
         "id": vid,
         "is_simulation": True,
@@ -66,6 +84,7 @@ def _v(
         "dampak_khusus": dampak_khusus,
         "posko_utama": posko,
         "waktu_rilis": waktu,
+        "riwayat_rilis": riwayat,
         "desa": desa,
     }
 
@@ -426,3 +445,74 @@ INDONESIA_VOLCANOES: Dict[str, Dict[str, Any]] = {
     ),
 }
 
+
+
+# ==================== 42 GUNUNG API AKTIF TIPE A PVMBG TAMBAHAN (TOTAL 68 SE-INDONESIA) ====================
+_ADDITIONAL_TYPE_A = [
+    # Sumatera (8 tambahan -> 13)
+    ("seulawah_agam", "G. Seulawah Agam", "Sumatera", "Aceh Besar, Aceh", 5.4480, 95.6580, 1810, 1, "WIB"),
+    ("peuet_sague", "G. Peuet Sague", "Sumatera", "Pidie, Aceh", 4.9140, 96.3290, 2801, 1, "WIB"),
+    ("burni_telong", "G. Burni Telong", "Sumatera", "Bener Meriah, Aceh", 4.7700, 96.8210, 2624, 1, "WIB"),
+    ("sorik_marapi", "G. Sorik Marapi", "Sumatera", "Mandailing Natal, Sumatera Utara", 0.6860, 99.5390, 2145, 1, "WIB"),
+    ("tandikat", "G. Tandikat", "Sumatera", "Padang Pariaman, Sumatera Barat", -0.4330, 100.3170, 2438, 1, "WIB"),
+    ("talang", "G. Talang", "Sumatera", "Solok, Sumatera Barat", -0.9780, 100.6790, 2597, 1, "WIB"),
+    ("kaba", "G. Kaba", "Sumatera", "Rejang Lebong, Bengkulu", -3.5200, 102.6200, 1952, 1, "WIB"),
+    ("sibayak", "G. Sibayak", "Sumatera", "Karo, Sumatera Utara", 3.2380, 98.5040, 2094, 1, "WIB"),
+    # Jawa (10 tambahan -> 19)
+    ("salak", "G. Salak", "Jawa", "Bogor & Sukabumi, Jawa Barat", -6.7200, 106.7300, 2211, 1, "WIB"),
+    ("gede", "G. Gede", "Jawa", "Cianjur, Bogor, Sukabumi (Jawa Barat)", -6.7800, 106.9800, 2958, 1, "WIB"),
+    ("guntur", "G. Guntur", "Jawa", "Garut, Jawa Barat", -7.1430, 107.8400, 2249, 1, "WIB"),
+    ("galunggung", "G. Galunggung", "Jawa", "Tasikmalaya, Jawa Barat", -7.2500, 108.0580, 2168, 1, "WIB"),
+    ("ciremai", "G. Ciremai", "Jawa", "Kuningan & Majalengka, Jawa Barat", -6.8920, 108.4000, 3078, 1, "WIB"),
+    ("dieng", "G. Dieng", "Jawa", "Banjarnegara & Wonosobo, Jawa Tengah", -7.2000, 109.9200, 2565, 1, "WIB"),
+    ("sundoro", "G. Sundoro", "Jawa", "Temanggung & Wonosobo, Jawa Tengah", -7.3000, 109.9920, 3136, 1, "WIB"),
+    ("sumbing", "G. Sumbing", "Jawa", "Magelang, Temanggung, Wonosobo (Jateng)", -7.3840, 110.0700, 3371, 1, "WIB"),
+    ("arjuno_welirang", "G. Arjuno-Welirang", "Jawa", "Malang, Pasuruan, Mojokerto (Jatim)", -7.7250, 112.5800, 3339, 1, "WIB"),
+    ("lamongan", "G. Lamongan", "Jawa", "Lumajang & Probolinggo, Jawa Timur", -7.9790, 113.3420, 1651, 1, "WIB"),
+    # Bali & Nusa Tenggara (11 tambahan -> 16)
+    ("batur", "G. Batur", "Bali & Nusa Tenggara", "Bangli, Bali", -8.2420, 115.3750, 1717, 1, "WITA"),
+    ("tambora", "G. Tambora", "Bali & Nusa Tenggara", "Dompu & Bima, NTB", -8.2500, 118.0000, 2850, 1, "WITA"),
+    ("anak_ranakah", "G. Anak Ranakah", "Bali & Nusa Tenggara", "Manggarai, NTT", -8.6200, 120.5200, 2350, 1, "WITA"),
+    ("inierie", "G. Inierie", "Bali & Nusa Tenggara", "Ngada, NTT", -8.8750, 120.9500, 2245, 1, "WITA"),
+    ("inelika", "G. Inelika", "Bali & Nusa Tenggara", "Ngada, NTT", -8.7300, 120.9800, 1559, 1, "WITA"),
+    ("ebulobo", "G. Ebulobo", "Bali & Nusa Tenggara", "Nagekeo, NTT", -8.8200, 121.1800, 2124, 1, "WITA"),
+    ("iya", "G. Iya", "Bali & Nusa Tenggara", "Ende, NTT", -8.8970, 121.6450, 637, 2, "WITA"),
+    ("kelimutu", "G. Kelimutu", "Bali & Nusa Tenggara", "Ende, NTT", -8.7700, 121.8200, 1639, 1, "WITA"),
+    ("rokah_palue", "G. Rokatenda", "Bali & Nusa Tenggara", "Sikka (Pulau Palue), NTT", -8.3200, 121.7080, 875, 2, "WITA"),
+    ("egon", "G. Egon", "Bali & Nusa Tenggara", "Sikka, NTT", -8.6700, 122.4500, 1703, 1, "WITA"),
+    ("sirung", "G. Sirung", "Bali & Nusa Tenggara", "Alor (Pulau Pantar), NTT", -8.5080, 124.1300, 862, 1, "WITA"),
+    # Sulawesi (5 tambahan -> 9)
+    ("mahawu", "G. Mahawu", "Sulawesi", "Kota Tomohon, Sulawesi Utara", 1.3580, 124.8580, 1324, 1, "WITA"),
+    ("tangkoko", "G. Tangkoko", "Sulawesi", "Kota Bitung, Sulawesi Utara", 1.5170, 125.2000, 1149, 1, "WITA"),
+    ("awu", "G. Awu", "Sulawesi", "Kepulauan Sangihe, Sulawesi Utara", 3.6700, 125.5000, 1320, 2, "WITA"),
+    ("ambang", "G. Ambang", "Sulawesi", "Bolaang Mongondow Timur, Sulawesi Utara", 0.7500, 124.4200, 1795, 1, "WITA"),
+    ("colo", "G. Colo", "Sulawesi", "Tojo Una-Una (Pulau Una-Una), Sulteng", -0.1700, 121.6080, 507, 1, "WITA"),
+    # Maluku (8 tambahan -> 11)
+    ("gamkonora", "G. Gamkonora", "Maluku", "Halmahera Barat, Maluku Utara", 1.3800, 127.5300, 1635, 2, "WIT"),
+    ("kie_besi", "G. Kie Besi", "Maluku", "Halmahera Selatan (Pulau Makian), Malut", 0.3200, 127.4000, 1357, 1, "WIT"),
+    ("banda_api", "G. Banda Api", "Maluku", "Maluku Tengah (Kep. Banda), Maluku", -4.5250, 129.8710, 640, 1, "WIT"),
+    ("wurlali", "G. Wurlali", "Maluku", "Maluku Barat Daya (Pulau Damar), Maluku", -7.1250, 128.6750, 868, 1, "WIT"),
+    ("teon", "G. Teon", "Maluku", "Maluku Tengah, Maluku", -6.9200, 129.1250, 655, 1, "WIT"),
+    ("nila", "G. Nila", "Maluku", "Maluku Tengah, Maluku", -6.7300, 129.5000, 781, 1, "WIT"),
+    ("serua", "G. Serua", "Maluku", "Maluku Tengah, Maluku", -6.3000, 130.0000, 641, 1, "WIT"),
+    ("batutara", "G. Batutara", "Bali & Nusa Tenggara", "Lembata (Pulau Komba), NTT", -7.7920, 123.5790, 748, 1, "WITA"),
+]
+
+for _vid, _nm, _wil, _lok, _lat, _lon, _elv, _lvl, _tz in _ADDITIONAL_TYPE_A:
+    _r_m = 2.0 if _lvl == 2 else 1.0
+    _r_s = 3.0 if _lvl == 2 else 1.5
+    _vona = "YELLOW" if _lvl == 2 else "GREEN"
+    _abu = "200 m Putih-Kelabu Tipis" if _lvl == 2 else "Visual Cerah, Asap Tipis 50 m"
+    _vd, _gug, _trm = (3, 4, 1.4) if _lvl == 2 else (1, 0, 0.4)
+    INDONESIA_VOLCANOES[_vid] = _v(
+        _vid, _nm, _wil, _lok, _lat, _lon, _elv, "Stratovulkan Tipe A", _lvl, _vona, _abu,
+        _vd, _gug, _trm, _r_m, _r_s, "Area Kawah Puncak", "360", [(0, 360)],
+        f"{_nm} merupakan gunung api aktif Tipe A pantauan PVMBG di {_lok}. Aktivitas utama berupa embusan gas kawah dan potensi lontaran material di sekitar puncak.",
+        f"Masyarakat dan pendaki direkomendasikan mematuhi batas aman radius {_r_m:g}-{_r_s:g} km dari kawah serta mewaspadai lahar hujan di alur sungai berhulu puncak.",
+        f"Pos Pengamatan Gunung Api (PGA) {_nm} & Pusdalops BPBD {_lok.split(',')[0]}.",
+        f"2026-12-12 11:00 {_tz}",
+        [
+            {"id": f"{_vid}_lereng", "nama": f"Pemukiman Lereng {_nm.replace('G. ', '')}", "kecamatan": _lok.split(",")[0], "lat": round(_lat - 0.025, 4), "lon": round(_lon + 0.022, 4), "arah": "Tenggara", "bts_data_ok": True},
+            {"id": f"{_vid}_posko", "nama": f"Pos Pantau {_nm.replace('G. ', '')}", "kecamatan": _lok.split(",")[0], "lat": round(_lat + 0.048, 4), "lon": round(_lon - 0.038, 4), "arah": "Barat Laut", "bts_data_ok": True, "is_posko": True},
+        ],
+    )

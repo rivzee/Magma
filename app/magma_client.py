@@ -51,12 +51,54 @@ class MagmaApiClient:
                 "gunung": v["gunung"],
                 "wilayah": v["wilayah"],
                 "lokasi": v["lokasi"],
+                "lat": v["koordinat"]["lat"],
+                "lon": v["koordinat"]["lon"],
                 "elevasi_mdpl": v["elevasi_mdpl"],
                 "level_kode": v["level_kode"],
                 "level_aktivitas": v["level_aktivitas"],
+                "kolom_abu": v["kolom_abu"],
+                "radius_utama_km": v["radius_utama_km"],
+                "radius_sektoral_km": v["radius_sektoral_km"],
+                "waktu_rilis": v["waktu_rilis"],
             }
             for vid, v in INDONESIA_VOLCANOES.items()
         ]
+
+    def get_national_history(self) -> Dict[str, Any]:
+        """Return national activity summary + chronological release history across all 68 volcanoes."""
+        vols = self.list_volcanoes()
+        counts = {1: 0, 2: 0, 3: 0, 4: 0}
+        feed: List[Dict[str, Any]] = []
+        for vid, v in INDONESIA_VOLCANOES.items():
+            counts[v["level_kode"]] = counts.get(v["level_kode"], 0) + 1
+            for h in v.get("riwayat_rilis", [])[:2]:
+                feed.append({
+                    "volcano_id": vid,
+                    "gunung": v["gunung"],
+                    "wilayah": v["wilayah"],
+                    "lokasi": v["lokasi"],
+                    "level_kode": v["level_kode"],
+                    "status": h["status"],
+                    "waktu": h["waktu"],
+                    "ringkasan": h["ringkasan"],
+                })
+        # Sort highest alert level first, then most recent timestamp
+        feed.sort(key=lambda x: (-x["level_kode"], x["waktu"]), reverse=False)
+        return {
+            "total_gunung": len(vols),
+            "ringkasan_level": {
+                "awas": counts[4],
+                "siaga": counts[3],
+                "waspada": counts[2],
+                "normal": counts[1],
+            },
+            "riwayat_nasional": feed[:30],
+            "atribusi": {
+                "sumber": OFFICIAL_SOURCE_LABEL,
+                "waktu_diperbarui": _now_wita_str(),
+                "disclaimer": OFFICIAL_DISCLAIMER,
+            },
+        }
 
     async def _ensure_bearer_token(self) -> Optional[str]:
         if self._bearer_token:

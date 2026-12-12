@@ -81,6 +81,11 @@ async def list_volcanoes() -> Dict[str, Any]:
     return {"volcanoes": magma_client.list_volcanoes()}
 
 
+@app.get("/api/history")
+async def get_history() -> Dict[str, Any]:
+    return magma_client.get_national_history()
+
+
 @app.get("/api/poster.png")
 async def get_poster_png(volcano: str = Query(default="lewotobi")):
     var_data = await magma_client.get_latest_var(volcano_id=volcano)

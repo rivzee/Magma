@@ -195,6 +195,7 @@ def _build_deterministic_fallback(var_data: Dict[str, Any]) -> Dict[str, Any]:
                 "Keamanan Rumah Sebelum Pergi: Matikan MCB listrik utama, cabut regulator tabung gas, tutup rapat jendela/ventilasi dengan kain basah agar abu tidak masuk.",
                 "Prioritas Evakuasi Keluarga: Dahulukan lansia, balita, ibu hamil, dan penyandang disabilitas; nyalakan lampu kendaraan dan jaga kecepatan rendah jika turun hujan abu.",
             ],
+            "riwayat_rilis": var_data.get("riwayat_rilis", []),
             "rujukan_resmi": (
                 f"Seluruh parameter status ({status}), koordinat, dan radius bahaya merujuk pada data MAGMA Indonesia, PVMBG "
                 "(https://magma.esdm.go.id). Sistem tidak memprediksi jam letusan; ikuti selalu instruksi resmi PVMBG dan BPBD setempat."
