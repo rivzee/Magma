@@ -264,6 +264,25 @@
       padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
       box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: none; z-index: 999; max-width: 420px;
     }
+    .bulletin-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #C2410C;
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .bulletin-lbl {
+      font-size: 10.5px; font-weight: 800; color: #9A3412; letter-spacing: 0.4px;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .bulletin-txt {
+      flex: 1; min-width: 240px; font-size: 12.5px; color: #0F172A; line-height: 1.45;
+      font-weight: 600;
+    }
+    .meta-refresh-btn {
+      background: rgba(255,255,255,0.12); color: #F8FAFC; border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 6px; padding: 2px 8px; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; margin-left: 6px;
+    }
+    .meta-refresh-btn:hover { background: rgba(255,255,255,0.22); }
   </style>
 </head>
 <body>
@@ -297,7 +316,11 @@
 
   <!-- Bar 3: Refined Civic Attribution Bar -->
   <div class="meta-bar">
-    <span><strong>Sumber:</strong> MAGMA Indonesia, PVMBG<span class="meta-sep">|</span><span id="metaUpdate">Diperbarui 14:20 WITA</span></span>
+    <span>
+      <strong>Sumber:</strong> MAGMA Indonesia, PVMBG<span class="meta-sep">|</span><span id="metaUpdate">Diperbarui 14:20 WITA</span>
+      <span class="meta-sep">|</span><span id="autoRefreshLabel">Perbarui otomatis: 60 dtk</span>
+      <button class="meta-refresh-btn" onclick="manualRefresh()">Muat Ulang</button>
+    </span>
     <span>Aplikasi independen open source<span class="meta-sep">&bull;</span>Bukan kanal peringatan resmi PVMBG</span>
   </div>
 
@@ -365,10 +388,10 @@
               <div id="detailMap"></div>
               <div class="map-float-legend">
                 <div style="font-weight:800;color:#9A3412;font-size:10px;letter-spacing:0.3px;">LEGENDA ZONA BAHAYA (BPPTKG)</div>
-                <div class="leg-item"><span class="leg-dot" style="background:#DC2626;"></span>Steril Utama: 5.0 km</div>
-                <div class="leg-item"><span class="leg-dot" style="background:#F48C56;"></span>Sektoral BD-TL: 6.0 km</div>
-                <div class="leg-item"><span class="leg-dot" style="background:#FACC15;"></span>KRB II (Waspada): 6.5 km</div>
-                <div class="leg-item"><span class="leg-dot" style="background:#46B538;"></span>KRB I / Posko Aman: &gt; 7 km</div>
+                <div class="leg-item"><span class="leg-dot" style="background:#DC2626;"></span><span id="legMain">Steril Utama: 5.0 km</span></div>
+                <div class="leg-item"><span class="leg-dot" style="background:#F48C56;"></span><span id="legSect">Sektoral BD-TL: 6.0 km</span></div>
+                <div class="leg-item"><span class="leg-dot" style="background:#FACC15;"></span><span id="legKrb2">KRB II (Waspada): 6.5 km</span></div>
+                <div class="leg-item"><span class="leg-dot" style="background:#46B538;"></span><span id="legKrb1">KRB I / Posko Aman: &gt; 7 km</span></div>
               </div>
             </div>
 
@@ -405,10 +428,16 @@
               </div>
             </div>
 
+            <div class="bulletin-bar">
+              <span class="bulletin-lbl">Ringkasan Buletin</span>
+              <div class="bulletin-txt" id="bulletinText">Memuat ringkasan buletin...</div>
+              <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;" onclick="copyBulletin()">Salin Buletin</button>
+            </div>
+
             <div class="card" style="background:#F8FAFC;margin-bottom:14px;">
               <div class="card-head" style="margin-bottom:8px;">
                 <strong style="font-size:13px;">Daftar Desa Terdampak &amp; Jarak Pasti dari Kawah</strong>
-                <span class="badge b-red">3 DESA WAJIB MENGUNGSI</span>
+                <span class="badge b-red" id="villageCountBadge">MEMUAT...</span>
               </div>
               <table>
                 <thead>
@@ -582,9 +611,54 @@
     let INDONESIA_MARKERS = [];
     let NATIONAL_HISTORY = null;
     let CURRENT_VOLCANO = new URLSearchParams(window.location.search).get('volcano') || 'lewotobi';
+    let AUTO_REFRESH_SEC = 60;
+
+    function syncVolcanoUrl(vid) {
+      const nextUrl = `${window.location.pathname}?volcano=${encodeURIComponent(vid)}`;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
+
+    function createBaseLayers() {
+      const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
+      });
+      const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17,
+        attribution: '&copy; OpenTopoMap (CC-BY-SA) | Sumber: MAGMA Indonesia, PVMBG'
+      });
+      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri | Sumber: MAGMA Indonesia, PVMBG'
+      });
+      return {
+        defaultLayer: osm,
+        layers: {
+          'Peta Jalan (OSM)': osm,
+          'Topografi Gunung': topo,
+          'Citra Satelit': sat,
+        }
+      };
+    }
+
+    function manualRefresh() {
+      AUTO_REFRESH_SEC = 60;
+      loadDashboard();
+      showToast('Data pemantauan berhasil dimuat ulang.');
+    }
+
+    function copyBulletin() {
+      const txt = document.getElementById('bulletinText').textContent || '';
+      if (!txt) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast('Ringkasan buletin disalin ke papan klip.');
+    }
 
     function openVolcanoFromDirectory(vid) {
       CURRENT_VOLCANO = vid;
+      syncVolcanoUrl(vid);
       switchTab('citizen', document.getElementById('tabBtn-citizen'));
       loadDashboard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -650,10 +724,9 @@
 
       if (!INDONESIA_MAP) {
         INDONESIA_MAP = L.map('indonesiaMap').setView([-2.2, 118.0], 5);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 14,
-          attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
-        }).addTo(INDONESIA_MAP);
+        const base = createBaseLayers();
+        base.defaultLayer.addTo(INDONESIA_MAP);
+        L.control.layers(base.layers, null, { position: 'topright' }).addTo(INDONESIA_MAP);
       } else {
         INDONESIA_MAP.invalidateSize();
       }
@@ -680,6 +753,7 @@
 
     function onVolcanoChange(vid) {
       CURRENT_VOLCANO = vid;
+      syncVolcanoUrl(vid);
       loadDashboard();
     }
 
@@ -724,10 +798,9 @@
       const lvlRom = {1:'I',2:'II',3:'III',4:'IV'}[lvl] || 'III';
       const zoomLvl = v.radius_sektoral_km <= 3 ? 13 : 12;
       DETAIL_MAP = L.map('detailMap').setView([k.lat, k.lon], zoomLvl);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap | Sumber: MAGMA Indonesia, PVMBG'
-      }).addTo(DETAIL_MAP);
+      const base = createBaseLayers();
+      base.defaultLayer.addTo(DETAIL_MAP);
+      L.control.layers(base.layers, null, { position: 'topright' }).addTo(DETAIL_MAP);
 
       L.circle([k.lat, k.lon], { radius: 8000, color: '#46B538', fillColor: '#EAF9E8', fillOpacity: 0.22, dashArray: '6,4', weight: 1.5 }).addTo(DETAIL_MAP);
       L.circle([k.lat, k.lon], { radius: 6500, color: '#CA8A04', fillColor: '#FACC15', fillOpacity: 0.20, dashArray: '6,4', weight: 1.5 }).addTo(DETAIL_MAP);
@@ -842,14 +915,28 @@
       document.getElementById('posterDownloadBtn').download = `volcaalert-poster-${CURRENT_VOLCANO}.png`;
       document.getElementById('waBannerTitle').textContent = `${v.level_aktivitas.toUpperCase()} : ${v.gunung.toUpperCase()}`;
       document.getElementById('waBannerTime').textContent = v.waktu_rilis.slice(-10);
-      document.getElementById('waArtLink').textContent = `https://volcaalert.id/artikel/${CURRENT_VOLCANO}`;
+      const sharePageUrl = `${window.location.origin}/?volcano=${encodeURIComponent(CURRENT_VOLCANO)}`;
+      document.getElementById('waArtLink').textContent = sharePageUrl;
       document.getElementById('waArtTitle').textContent = out.artikel.judul;
       document.getElementById('portalHeadline').textContent = out.artikel.judul;
 
-      const waShareText = encodeURIComponent(`${out.pesan_5_detik}\nBaca artikel lengkap: https://volcaalert.id/artikel/${CURRENT_VOLCANO}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`);
+      const waShareText = encodeURIComponent(`${out.pesan_5_detik}\nBaca artikel lengkap: ${sharePageUrl}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`);
       const waHref = `https://wa.me/?text=${waShareText}`;
       document.getElementById('waForwardLink').href = waHref;
       document.getElementById('waShareBtn').href = waHref;
+
+      // InaTEWS-style 1-line Bulletin Summary & Dynamic Map Legend
+      const bulletinStr = `Info Gunung Api ${v.gunung} (${v.lokasi}): ${v.level_aktivitas}, Rilis ${v.waktu_rilis}, Lok: ${v.koordinat.lat}, ${v.koordinat.lon}, Kolom Abu: ${v.kolom_abu}, Area Bahaya: ${v.radius_utama_km} km & Sektoral ${v.radius_sektoral_km} km ${v.arah_sektoral_kode}, VONA: ${v.kode_vona} :: Sumber MAGMA Indonesia, PVMBG`;
+      document.getElementById('bulletinText').textContent = bulletinStr;
+      document.getElementById('legMain').textContent = `Steril Utama: ${v.radius_utama_km} km`;
+      document.getElementById('legSect').textContent = `Sektoral ${v.arah_sektoral_kode}: ${v.radius_sektoral_km} km`;
+      document.getElementById('legKrb2').textContent = `KRB II (Waspada): ${(v.radius_sektoral_km + 2.5).toFixed(1)} km`;
+      document.getElementById('legKrb1').textContent = `KRB I / Posko Aman: > ${(v.radius_sektoral_km + 2.5).toFixed(1)} km`;
+
+      const krb3Count = STATE.geo_parser.total_krb3 || 0;
+      const vBadge = document.getElementById('villageCountBadge');
+      vBadge.textContent = krb3Count > 0 ? `${krb3Count} DESA DI AREA BAHAYA` : 'TIDAK ADA DESA DI ZONA MERAH';
+      vBadge.className = `badge ${krb3Count > 0 ? 'b-red' : 'b-green'}`;
 
       const detLvlCard = document.getElementById('detLevelCard');
       detLvlCard.style.background = bgL; detLvlCard.style.borderColor = stL;
@@ -992,8 +1079,20 @@
       `;
 
       initDetailMap();
+      AUTO_REFRESH_SEC = 60;
     }
 
+    setInterval(() => {
+      AUTO_REFRESH_SEC -= 1;
+      if (AUTO_REFRESH_SEC <= 0) {
+        AUTO_REFRESH_SEC = 60;
+        loadDashboard();
+      }
+      const el = document.getElementById('autoRefreshLabel');
+      if (el) el.textContent = `Perbarui otomatis: ${AUTO_REFRESH_SEC} dtk`;
+    }, 1000);
+
+    syncVolcanoUrl(CURRENT_VOLCANO);
     loadDashboard();
   </script>
 </body>
