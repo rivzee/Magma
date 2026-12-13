@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="page-type" content="software" />
   <meta name="site-kind" content="software" />
-  <title>SIAGA MAGMA | Peringatan Dini Gunung Api Open Source</title>
+  <title>VolcaAlert | Peringatan Dini Gunung Api Open Source</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -269,9 +269,9 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/static/logo-siaga-magma.svg" alt="Logo SIAGA MAGMA" class="sm-logo" />
+      <img src="/static/logo-siaga-magma.svg" alt="Logo VolcaAlert" class="sm-logo" />
       <div>
-        <div class="brand-title">SIAGA MAGMA</div>
+        <div class="brand-title">VolcaAlert</div>
         <div class="brand-sub">Saluran &amp; Artikel Mitigasi Gunung Api Open Source</div>
       </div>
     </div>
@@ -308,10 +308,10 @@
         <!-- Kiri: Saluran WhatsApp 1-Arah -->
         <div class="phone">
           <div class="phone-top">
-            <img src="/static/logo-siaga-magma.svg" alt="Logo SIAGA MAGMA" class="sm-logo" style="width:36px;height:36px;" />
+            <img src="/static/logo-siaga-magma.svg" alt="Logo VolcaAlert" class="sm-logo" style="width:36px;height:36px;" />
             <div style="flex:1;">
-              <div style="font-weight:700;font-size:14px;">SIAGA MAGMA (Saluran)</div>
-              <div style="font-size:11px;color:#CCFBF1;">Saluran Independen | 12,4 rb pengikut</div>
+              <div style="font-weight:700;font-size:14px;">VolcaAlert (Saluran)</div>
+              <div style="font-size:11px;color:#CCFBF1;">Saluran Siaga Independen</div>
             </div>
             <span style="background:rgba(255,255,255,0.18);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:700;">IKUTI</span>
           </div>
@@ -325,21 +325,21 @@
               </a>
               <div id="waAlertBody" style="white-space:pre-line;margin-bottom:8px;"></div>
               <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
-                <a id="waArtLink" href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;text-decoration:underline;">https://siaga-magma.id/artikel/lewotobi</a>
+                <a id="waArtLink" href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;text-decoration:underline;">https://volcaalert.id/artikel/lewotobi</a>
                 <div id="waArtTitle" style="font-weight:700;color:#0F172A;margin-top:2px;">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</div>
               </div>
               <button class="btn btn-sec" style="width:100%;background:#FFF7ED;border-color:#FB923C;color:#9A3412;padding:8px;" onclick="focusDetailPortal()">
                 Buka Artikel Mitigasi &amp; Peta Detail
               </button>
               <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#475569;">
-                <span>Diteruskan 1,2 rb kali</span>
+                <span>Saluran Siaran 1-Arah</span>
                 <a id="waForwardLink" href="#" target="_blank" rel="noopener" onclick="shareToGroup()" style="color:#075E54;font-weight:700;text-decoration:none;">Teruskan ke WhatsApp</a>
               </div>
             </div>
             <div class="bubble-bot">
               <div style="font-size:11px;font-weight:800;color:var(--lv3-cta);">UPDATE 08:00 WITA | LEVEL III (SIAGA)</div>
               <div style="margin:4px 0;color:#334155;">Kolom abu teramati 600 m ke Barat Daya. Warga jarak 5-6 km tetap siaga masker dan pantau saluran ini.</div>
-              <a href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;">https://siaga-magma.id/artikel/lewotobi-0800</a>
+              <a href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;">https://volcaalert.id/artikel/lewotobi-0800</a>
             </div>
           </div>
           <div style="background:#FFF7ED;border-top:1px solid #FB923C;padding:10px 12px;">
@@ -354,7 +354,7 @@
             <div class="card-head">
               <h2 style="margin:0;font-size:20px;" id="portalHeadline">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a id="posterDownloadBtn" class="btn btn-sec" href="/api/poster.png?volcano=lewotobi" download="siaga-magma-poster-lewotobi.png">Unduh Poster PNG</a>
+                <a id="posterDownloadBtn" class="btn btn-sec" href="/api/poster.png?volcano=lewotobi" download="volcaalert-poster-lewotobi.png">Unduh Poster PNG</a>
                 <a class="btn btn-sec" href="/feed.xml" target="_blank">RSS Feed</a>
                 <button class="btn btn-sec" onclick="saveOfflineArticle()">Simpan Offline</button>
                 <a id="waShareBtn" class="btn btn-green" href="#" target="_blank" rel="noopener" onclick="shareToGroup()">Teruskan ke WA</a>
@@ -569,7 +569,7 @@
               <span class="badge b-neutral"><span class="dot-ok"></span>Siap Siar</span>
             </div>
             <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Token Operator (<code>X-Operator-Token</code>)</label>
-            <input id="opTokenInput" type="password" value="siaga-demo-operator-2026" style="margin-bottom:8px;" />
+            <input id="opTokenInput" type="password" value="volcaalert-demo-operator-2026" style="margin-bottom:8px;" />
             <div style="font-size:11px;color:#475569;margin-bottom:12px;">
               Autentikasi operator diperlukan sebelum menerbitkan artikel ke saluran publik.
             </div>
@@ -791,14 +791,14 @@
     function shareToGroup() {
       if (!STATE) return;
       const out = STATE.stage3_fact_checker.output_terverifikasi;
-      const txt = `${out.pesan_5_detik}\nBaca artikel lengkap: https://siaga-magma.id/artikel/lewotobi-1420\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`;
+      const txt = `${out.pesan_5_detik}\nBaca artikel lengkap: https://volcaalert.id/artikel/${CURRENT_VOLCANO}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
       showToast('Ringkasan peringatan dan tautan artikel disalin. Siap diteruskan ke Grup WA Desa.');
     }
 
     function saveOfflineArticle() {
       if (!STATE) return;
-      localStorage.setItem('siaga_magma_offline_article', JSON.stringify(STATE.stage3_fact_checker.output_terverifikasi.artikel));
+      localStorage.setItem('volcaalert_offline_article', JSON.stringify(STATE.stage3_fact_checker.output_terverifikasi.artikel));
       showToast('Artikel mitigasi tersimpan di penyimpanan offline browser.');
     }
 
@@ -859,14 +859,14 @@
       document.getElementById('posterImg').src = posterUrl;
       document.getElementById('posterOpenLink').href = posterUrl;
       document.getElementById('posterDownloadBtn').href = posterUrl;
-      document.getElementById('posterDownloadBtn').download = `siaga-magma-poster-${CURRENT_VOLCANO}.png`;
+      document.getElementById('posterDownloadBtn').download = `volcaalert-poster-${CURRENT_VOLCANO}.png`;
       document.getElementById('waBannerTitle').textContent = `${v.level_aktivitas.toUpperCase()} : ${v.gunung.toUpperCase()}`;
       document.getElementById('waBannerTime').textContent = v.waktu_rilis.slice(-10);
-      document.getElementById('waArtLink').textContent = `https://siaga-magma.id/artikel/${CURRENT_VOLCANO}`;
+      document.getElementById('waArtLink').textContent = `https://volcaalert.id/artikel/${CURRENT_VOLCANO}`;
       document.getElementById('waArtTitle').textContent = out.artikel.judul;
       document.getElementById('portalHeadline').textContent = out.artikel.judul;
 
-      const waShareText = encodeURIComponent(`${out.pesan_5_detik}\nBaca artikel lengkap: https://siaga-magma.id/artikel/${CURRENT_VOLCANO}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`);
+      const waShareText = encodeURIComponent(`${out.pesan_5_detik}\nBaca artikel lengkap: https://volcaalert.id/artikel/${CURRENT_VOLCANO}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`);
       const waHref = `https://wa.me/?text=${waShareText}`;
       document.getElementById('waForwardLink').href = waHref;
       document.getElementById('waShareBtn').href = waHref;

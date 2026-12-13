@@ -50,7 +50,7 @@ async def _fetch_osm_basemap(lat: float, lon: float, zoom: int, width: int, heig
     ty_max = int(math.floor((top + height) / _TILE_SIZE))
 
     canvas = Image.new("RGBA", (width, height), (218, 234, 246, 255))
-    headers = {"User-Agent": "SIAGA-MAGMA-OpenSource-Hackathon/1.0 (+https://github.com/rivzee/Magma)"}
+    headers = {"User-Agent": "VolcaAlert-OpenSource-Hackathon/1.0 (+https://github.com/rivzee/VolcaAlert)"}
     async with httpx.AsyncClient(timeout=4.0, headers=headers) as client:
         for tx in range(tx_min, tx_max + 1):
             for ty in range(ty_min, ty_max + 1):
@@ -92,7 +92,7 @@ async def generate_hazard_poster_png(var_data: Dict[str, Any], villages: List[Di
     # Top Header Banner
     pd.rectangle([0, 0, W, 82], fill=(15, 23, 42, 255))
     pd.rectangle([0, 78, W, 82], fill=(244, 140, 86, 255))
-    pd.text((24, 16), f"SIAGA MAGMA  |  PETA AREA BAHAYA {var_data['gunung'].upper()}", font=f_title, fill=(255, 255, 255, 255))
+    pd.text((24, 16), f"VOLCAALERT  |  PETA AREA BAHAYA {var_data['gunung'].upper()}", font=f_title, fill=(255, 255, 255, 255))
     pd.text(
         (24, 48),
         f"{var_data['level_aktivitas']}  •  Kolom Abu: {var_data['kolom_abu']}  •  Tremor: {var_data['kegempaan']['tremor_amplitudo_mm']} mm  •  {var_data['waktu_rilis']}",

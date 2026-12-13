@@ -1,6 +1,6 @@
-# SIAGA MAGMA
+# VolcaAlert
 
-**Sistem Notifikasi Siaga Gunung Api Berbasis Agentic AI & Auto-Failover SMS 2G**  
+**Sistem Notifikasi & Artikel Mitigasi Gunung Api Berbasis Agentic AI (Open Source)**  
 *Karya Peserta MAGMA API Hackathon 2026 — Tema: Geological Disaster Resilience*
 
 > **Atribusi Sumber & Disclaimer (Pasal 8.1 & 8.5):**  
@@ -61,14 +61,17 @@ Seluruh komponen *runtime* dirancang berbasis **open source** berlisensi jelas, 
 ## 5. Struktur Repositori & Cara Mencoba Prototipe
 
 ```text
-Magma/
-├── magma-siaga.figcraft       # File desain & prototipe interaktif 6 layar + 2 overlay + Design System (FigCraft)
-├── DESIGN.md                  # Dokumentasi Design System Civic Daylight & standar warna 4-level PVMBG/BPPTKG
+VolcaAlert/
+├── app/                       # Backend FastAPI, katalog 68 gunung api Tipe A, generator poster OpenStreetMap PNG, & frontend Civic Daylight
+├── SECURITY_AUDIT.md          # Laporan pemindaian dependensi pip-audit (0 kerentanan, Pasal 7.2)
+├── requirements.txt           # Daftar dependensi open source terverifikasi
+├── .env.example               # Contoh konfigurasi environment (tanpa kredensial asli)
+├── magma-siaga.figcraft       # File desain & prototipe interaktif (FigCraft)
+├── DESIGN.md                  # Dokumentasi Design System Civic Daylight & skala warna 4-level PVMBG/BPPTKG
 ├── exports/
-│   └── prototype-demo.html    # Prototipe interaktif offline (buka langsung di browser)
-├── scripts/                   # Utilitas bantu pembuatan & verifikasi desain
-├── assets/                    # Aset pendukung desain
-└── .gitignore                 # Mengecualikan file video lokal, .env, dan cache build
+│   └── prototype-demo.html    # Prototipe interaktif offline
+├── assets/                    # Logo independen VolcaAlert (SVG/PNG)
+└── .gitignore                 # Mengecualikan video lokal, .env, dan cache build
 ```
 
 ### Cara Menjalankan Aplikasi Web Open Source (Lokal)

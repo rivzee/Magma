@@ -103,7 +103,7 @@ def _build_deterministic_fallback(var_data: Dict[str, Any]) -> Dict[str, Any]:
         f"Tindakan: {tindakan}"
     )
     sms_2g = (
-        f"[SIAGA-MAGMA] {gunung} {status} ({waktu[-9:]}). "
+        f"[VOLCAALERT] {gunung} {status} ({waktu[-9:]}). "
         f"Area bahaya {r_main:g}-{r_sect:g}km {arah_kode}. {tindakan}"
     )
     if len(sms_2g) > 160:

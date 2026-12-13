@@ -1,4 +1,4 @@
-"""SIAGA MAGMA - Lean Open-Source FastAPI Backend.
+"""VolcaAlert - Lean Open-Source FastAPI Backend.
 
 Features:
 - Multi-volcano monitoring (?volcano=lewotobi|merapi|semeru|bromo)
@@ -36,7 +36,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI(
-    title="SIAGA MAGMA Open-Source API",
+    title="VolcaAlert Open-Source API",
     version="1.1.0",
     description=(
         "Aplikasi independen konversi data gunung api menjadi artikel mitigasi, poster peta, & saluran siaga. "
@@ -45,7 +45,7 @@ app = FastAPI(
 )
 
 magma_client = MagmaApiClient()
-OPERATOR_TOKEN = os.getenv("OPERATOR_ADMIN_TOKEN", "siaga-demo-operator-2026").strip()
+OPERATOR_TOKEN = os.getenv("OPERATOR_ADMIN_TOKEN", "volcaalert-demo-operator-2026").strip()
 BROADCAST_HISTORY: List[Dict[str, Any]] = []
 
 
@@ -131,7 +131,7 @@ async def rss_feed():
             f"    <item>\n"
             f"      <title>{escape(art['judul'])}</title>\n"
             f"      <link>http://127.0.0.1:8000/?volcano={escape(meta['id'])}</link>\n"
-            f"      <guid isPermaLink=\"false\">siaga-magma-{escape(meta['id'])}-{escape(var_data['waktu_rilis'])}</guid>\n"
+            f"      <guid isPermaLink=\"false\">volcaalert-{escape(meta['id'])}-{escape(var_data['waktu_rilis'])}</guid>\n"
             f"      <description>{escape(desc)}</description>\n"
             f"    </item>"
         )
@@ -139,7 +139,7 @@ async def rss_feed():
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<rss version="2.0">\n'
         "  <channel>\n"
-        "    <title>SIAGA MAGMA - Saluran Mitigasi Gunung Api Open Source</title>\n"
+        "    <title>VolcaAlert - Saluran Mitigasi Gunung Api Open Source</title>\n"
         "    <link>http://127.0.0.1:8000/</link>\n"
         "    <description>Sumber: MAGMA Indonesia, PVMBG. Aplikasi independen open source, bukan kanal peringatan resmi PVMBG.</description>\n"
         "    <language>id-ID</language>\n"
@@ -185,5 +185,5 @@ if STATIC_DIR.exists():
 async def index():
     idx = STATIC_DIR / "index.html"
     if not idx.exists():
-        return JSONResponse({"message": "SIAGA MAGMA API aktif. Buka /docs untuk Swagger UI."})
+        return JSONResponse({"message": "VolcaAlert API aktif. Buka /docs untuk Swagger UI."})
     return FileResponse(str(idx))
