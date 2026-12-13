@@ -1,7 +1,7 @@
-# SIAGA MAGMA: Design Direction & System
+# VolcaAlert: Design Direction & System
 
 ## 1. Identitas & Tujuan Produk
-**SIAGA MAGMA** adalah sistem penerjemah dan akselerator peringatan dini gunung api yang mengambil data resmi **API MAGMA Indonesia (PVMBG, Badan Geologi, Kementerian ESDM)**, mengonversinya melalui pipeline **Agentic AI 3 tahap dengan guardrail anti-halusinasi**, dan menyalurkannya kepada warga lereng gunung via **WhatsApp** dengan **auto-failover SMS 2G** saat jaringan internet terputus.
+**VolcaAlert** adalah sistem penerjemah dan akselerator peringatan dini gunung api yang mengambil data resmi **API MAGMA Indonesia (PVMBG, Badan Geologi, Kementerian ESDM)**, mengonversinya melalui pipeline **Agentic AI 3 tahap dengan guardrail anti-halusinasi**, dan menyalurkannya kepada warga lereng gunung via **WhatsApp** dengan **auto-failover SMS 2G** saat jaringan internet terputus.
 
 - **Prinsip Utama:** AI bertindak sebagai penerjemah bahasa teknis kebencanaan menjadi instruksi mitigasi yang mudah dipahami warga, **bukan** peramal waktu letusan. Seluruh angka status, radius bahaya, dan arah sektoral wajib cocok 100% dengan rilis resmi PVMBG.
 

@@ -249,7 +249,7 @@ def build_frame_1():
                     vframe(
                         "Brand Titles",
                         [
-                            text_node("Product Name", "SIAGA MAGMA", font_size=16, font_weight=700, fill="#F8FAFC", line_height="115%", fill_h=False),
+                            text_node("Product Name", "VolcaAlert", font_size=16, font_weight=700, fill="#F8FAFC", line_height="115%", fill_h=False),
                             text_node("Product Sub", "Integrasi API Resmi PVMBG Badan Geologi", font_size=11, font_weight=400, fill="#94A3B8", line_height="115%", fill_h=False),
                         ],
                         gap=1,
@@ -775,7 +775,7 @@ def build_frame_2():
             vframe(
                 "WA Title Group",
                 [
-                    text_node("WA Name", "SIAGA MAGMA Resmi", font_size=15, font_weight=700, fill="#FFFFFF", line_height="120%", fill_h=False),
+                    text_node("WA Name", "VolcaAlert Resmi", font_size=15, font_weight=700, fill="#FFFFFF", line_height="120%", fill_h=False),
                     text_node("WA Sub", "Terhubung API PVMBG Badan Geologi", font_size=11, font_weight=400, fill="#CCFBF1", line_height="120%", fill_h=False),
                 ],
                 gap=1,
@@ -1009,7 +1009,7 @@ def build_frame_3():
     civic_header = hframe(
         "Civic Web Header",
         [
-            text_node("Brand", "SIAGA MAGMA", font_size=15, font_weight=700, fill="#0F172A", fill_h=False),
+            text_node("Brand", "VolcaAlert", font_size=15, font_weight=700, fill="#0F172A", fill_h=False),
             pill_badge("Lite Badge", "Web Ringan 18 KB", "#F1F5F9", "#334155", stroke="#CBD5E1", font_size=11, font_weight=600, pad_h=8, pad_v=4),
         ],
         padding=[12, 16, 12, 16],
@@ -1223,7 +1223,7 @@ def build_frame_4():
     header = hframe(
         "Reg Header",
         [
-            text_node("Reg Brand", "SIAGA MAGMA", font_size=15, font_weight=700, fill="#0F172A", fill_h=False),
+            text_node("Reg Brand", "VolcaAlert", font_size=15, font_weight=700, fill="#0F172A", fill_h=False),
             text_node("Reg Tag", "Layanan Warga", font_size=12, font_weight=600, fill="#475569", fill_h=False),
         ],
         padding=[12, 16, 12, 16],
@@ -1510,7 +1510,7 @@ def build_design_system_page():
             vframe(
                 "DS Header",
                 [
-                    text_node("DS Title", "SIAGA MAGMA : Design System & Komponen Resmi PVMBG", font_size=22, font_weight=700, fill="#F8FAFC"),
+                    text_node("DS Title", "VolcaAlert : Design System & Komponen Resmi PVMBG", font_size=22, font_weight=700, fill="#F8FAFC"),
                     text_node(
                         "DS Sub",
                         "Token warna 4 tingkat gunung api, tema ganda (Dark Tactical Operator & High-Contrast Daylight Warga), serta tipografi deterministik.",

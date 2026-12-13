@@ -212,7 +212,7 @@
                     {
                       "type": "text",
                       "name": "Product Name",
-                      "characters": "SIAGA MAGMA",
+                      "characters": "VolcaAlert",
                       "props": {
                         "fontFamily": "Open Sans",
                         "fontSize": 16,
@@ -2864,7 +2864,7 @@
                 {
                   "type": "text",
                   "name": "WA Name",
-                  "characters": "SIAGA MAGMA Resmi",
+                  "characters": "VolcaAlert Resmi",
                   "props": {
                     "fontFamily": "Open Sans",
                     "fontSize": 15,
@@ -3437,7 +3437,7 @@
             {
               "type": "text",
               "name": "Brand",
-              "characters": "SIAGA MAGMA",
+              "characters": "VolcaAlert",
               "props": {
                 "fontFamily": "Open Sans",
                 "fontSize": 15,
@@ -3998,7 +3998,7 @@
             {
               "type": "text",
               "name": "Reg Brand",
-              "characters": "SIAGA MAGMA",
+              "characters": "VolcaAlert",
               "props": {
                 "fontFamily": "Open Sans",
                 "fontSize": 15,
@@ -4717,7 +4717,7 @@
             {
               "type": "text",
               "name": "DS Title",
-              "characters": "SIAGA MAGMA : Design System & Komponen Resmi PVMBG",
+              "characters": "VolcaAlert : Design System & Komponen Resmi PVMBG",
               "props": {
                 "fontFamily": "Open Sans",
                 "fontSize": 22,

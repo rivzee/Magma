@@ -1,2 +1,2 @@
-"""SIAGA MAGMA open-source package."""
+"""VolcaAlert open-source package."""
 
