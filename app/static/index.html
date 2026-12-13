@@ -124,6 +124,13 @@
       padding: 3px 9px; border-radius: 8px;
     }
     .b-green { background: var(--lv1); color: #0F172A; border: 1px solid #2F8524; }
+    .b-verify { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
+    .b-neutral {
+      background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: #16A34A; flex-shrink: 0; }
+    .dot-info { width: 6px; height: 6px; border-radius: 50%; background: #2563EB; flex-shrink: 0; }
     .b-orange { background: var(--lv3); color: #0F172A; border: 1px solid var(--lv3-cta); }
     .b-red { background: var(--lv4); color: #FFFFFF; border: 1px solid #991B1B; }
     .b-blue { background: #EFF6FF; color: #1E3A8A; border: 1px solid #93C5FD; }
@@ -136,12 +143,19 @@
     .kv-k { font-family: "Liberation Mono", Consolas, monospace; color: var(--muted); }
     .kv-v { font-family: "Liberation Mono", Consolas, monospace; font-weight: 700; text-align: right; }
 
-    .flow-bar {
-      background: #EFF6FF; border: 1px solid #93C5FD; color: #1E3A8A;
-      font-size: 11px; font-weight: 700; text-align: center;
-      padding: 6px 10px; border-radius: 8px; margin: 8px 0 12px;
+    .pipe-conn {
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin: 4px 0 8px;
     }
-    .flow-bar.green { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+    .pipe-conn::before {
+      content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px;
+      width: 2px; background: #CBD5E1; transform: translateX(-50%); z-index: 0;
+    }
+    .pipe-pill {
+      position: relative; z-index: 1; background: #F8FAFC; border: 1px solid #CBD5E1;
+      color: #475569; font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 99px;
+    }
+    .pipe-pill.verify { background: #ECFDF5; border-color: #86EFAC; color: #166534; }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th {
@@ -491,8 +505,8 @@
         <div>
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">1. Input API MAGMA (Backend Proxy)</h2>
-              <span class="badge b-green">CACHE AKTIF</span>
+              <h2 class="card-title">1. Input API MAGMA</h2>
+              <span class="badge b-neutral"><span class="dot-ok"></span>Cache Aktif</span>
             </div>
             <div id="varKvList"></div>
             <div style="font-size:11px;color:#475569;margin-top:8px;" id="cacheInfo">
@@ -502,32 +516,32 @@
         </div>
 
         <div>
-          <div class="card">
-            <div class="card-head">
-              <h2 class="card-title">01. Watcher &amp; Geo-Parser Agent</h2>
-              <span class="badge b-blue">SELESAI 0.4 DTK</span>
+          <div class="card" style="padding:12px 16px;margin-bottom:4px;">
+            <div class="card-head" style="margin-bottom:6px;">
+              <h2 class="card-title">2.1 Watcher &amp; Geo-Parser Agent</h2>
+              <span class="badge b-neutral"><span class="dot-info"></span>0.4 dtk</span>
             </div>
-            <p style="font-size:13px;margin:0;color:#334155;">
-              Mendeteksi pembaruan status Level III (Siaga) dari API MAGMA dan menghitung jarak Haversine kawah ke desa terdampak.
+            <p id="agent1Desc" style="font-size:12.5px;margin:0;color:#334155;">
+              Mendeteksi pembaruan status dari API MAGMA dan menghitung jarak Haversine kawah ke desa terdampak.
             </p>
           </div>
-          <div class="flow-bar">TAHAP 01 KE 02: Payload JSON MAGMA + Daftar Desa Terdampak</div>
-          <div class="card">
-            <div class="card-head">
-              <h2 class="card-title">02. Geo-RAG Mitigation Writer Agent</h2>
-              <span class="badge b-blue" id="writerEngine">OPEN SOURCE ENGINE</span>
+          <div class="pipe-conn"><span class="pipe-pill">Payload JSON MAGMA &bull; Daftar Desa Terdampak</span></div>
+          <div class="card" style="padding:12px 16px;margin-bottom:4px;">
+            <div class="card-head" style="margin-bottom:6px;">
+              <h2 class="card-title">2.2 Geo-RAG Mitigation Writer</h2>
+              <span class="badge b-neutral" id="writerEngine">Open Source Engine</span>
             </div>
-            <p style="font-size:13px;margin:0;color:#334155;">
-              Mengonversi data teknis PVMBG menjadi artikel mitigasi bahasa awam, poster peta OpenStreetMap PNG, dan ringkasan Saluran WA.
+            <p style="font-size:12.5px;margin:0;color:#334155;">
+              Mengonversi data teknis PVMBG menjadi artikel mitigasi 8 bagian, poster peta OpenStreetMap PNG, dan ringkasan Saluran WA.
             </p>
           </div>
-          <div class="flow-bar green">TAHAP 02 KE 03: Uji Silang Draf AI vs Angka Resmi PVMBG</div>
-          <div id="fcCard" class="card" style="border-color:var(--lv1);">
-            <div class="card-head">
-              <h2 class="card-title">03. Fact-Checker Validator Agent</h2>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <button id="hallucinationBtn" class="btn btn-sec" style="padding:5px 10px;font-size:11px;border-color:#DC2626;color:#991B1B;" onclick="toggleHallucinationTest()">Uji Guardrail (Simulasi AI Salah)</button>
-                <span class="badge b-green" id="fcBadge">LULUS 4/4 PARAMETER</span>
+          <div class="pipe-conn"><span class="pipe-pill verify">Uji Silang Draf AI vs Angka Resmi PVMBG</span></div>
+          <div id="fcCard" class="card" style="border-color:#86EFAC;padding:14px 16px;margin-bottom:10px;">
+            <div class="card-head" style="margin-bottom:8px;">
+              <h2 class="card-title">2.3 Fact-Checker Validator</h2>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button id="hallucinationBtn" class="btn btn-sec" style="padding:4px 10px;font-size:11px;border-color:#DC2626;color:#991B1B;" onclick="toggleHallucinationTest()">Uji AI Salah</button>
+                <span class="badge b-verify" id="fcBadge">LULUS 4/4</span>
               </div>
             </div>
             <div id="fallbackAlert" style="display:none;background:#FEF2F2;border:1px solid #DC2626;color:#991B1B;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;">
@@ -540,9 +554,9 @@
               <tbody id="fcTableBody"></tbody>
             </table>
           </div>
-          <div class="card" style="background:#FFF7ED;border-color:#FDBA74;">
+          <div class="card" style="background:#FFF7ED;border-color:#FED7AA;padding:10px 14px;">
             <strong style="font-size:12px;color:#9A3412;">Protokol Proteksi Kegagalan (Deterministic Fallback)</strong>
-            <p style="font-size:12px;margin:4px 0 0;color:#334155;">
+            <p style="font-size:11.5px;margin:3px 0 0;color:#334155;">
               Jika ditemukan selisih radius, status, arah sektoral, atau klaim jam letusan, sistem otomatis membatalkan teks AI dan memakai Template Baku PVMBG.
             </p>
           </div>
@@ -551,13 +565,13 @@
         <div>
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">3. Terbitkan ke Saluran</h2>
-              <span class="badge b-green">SIAP SIAR</span>
+              <h2 class="card-title">3. Penerbitan Saluran</h2>
+              <span class="badge b-neutral"><span class="dot-ok"></span>Siap Siar</span>
             </div>
             <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Token Operator (<code>X-Operator-Token</code>)</label>
-            <input id="opTokenInput" type="password" value="siaga-demo-operator-2026" style="margin-bottom:10px;" />
+            <input id="opTokenInput" type="password" value="siaga-demo-operator-2026" style="margin-bottom:8px;" />
             <div style="font-size:11px;color:#475569;margin-bottom:12px;">
-              Ubah token untuk menguji proteksi <code>401 Unauthorized</code> pada endpoint penerbitan.
+              Autentikasi operator diperlukan sebelum menerbitkan artikel ke saluran publik.
             </div>
             <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Pratinjau SMS Pengembangan Kedepan (GSM-7):</div>
             <div class="sms-box" id="ccSmsPreview">Memuat...</div>
@@ -865,10 +879,15 @@
       const fcBadge = document.getElementById('fcBadge');
       const fbAlert = document.getElementById('fallbackAlert');
       const hBtn = document.getElementById('hallucinationBtn');
-      fcCard.style.borderColor = fc.lulus_semua ? 'var(--lv1)' : 'var(--lv4)';
-      fcBadge.className = `badge ${fc.lulus_semua ? 'b-green' : 'b-red'}`;
+      fcCard.style.borderColor = fc.lulus_semua ? '#86EFAC' : 'var(--lv4)';
+      fcBadge.className = `badge ${fc.lulus_semua ? 'b-verify' : 'b-red'}`;
       fbAlert.style.display = fc.fallback_digunakan ? 'block' : 'none';
-      hBtn.textContent = SIMULATE_HALLUCINATION ? 'Kembali ke Mode Normal' : 'Uji Guardrail (Simulasi AI Salah)';
+      hBtn.textContent = SIMULATE_HALLUCINATION ? 'Mode Normal' : 'Uji AI Salah';
+
+      // Dynamic Agent 1 description matching selected volcano
+      const nDesa = STATE.stage1_watcher.desa_terpetakan.length;
+      document.getElementById('agent1Desc').textContent =
+        `Mendeteksi pembaruan ${v.gunung} (${v.level_aktivitas}) dari API MAGMA dan menghitung jarak Haversine ke ${nDesa} titik pemukiman/posko.`;
 
       const kvs = [
         ['gunung', v.gunung],
@@ -883,13 +902,13 @@
       ).join('');
 
       document.getElementById('writerEngine').textContent = STATE.stage2_writer.engine.slice(0, 26);
-      document.getElementById('fcBadge').textContent = fc.ringkasan_lulus;
+      document.getElementById('fcBadge').textContent = fc.lulus_semua ? 'LULUS 4/4' : fc.ringkasan_lulus;
       document.getElementById('fcTableBody').innerHTML = fc.checks.map(c => `
         <tr>
           <td><strong>${c.parameter}</strong></td>
           <td style="font-family:Consolas,monospace;">${c.json_magma}</td>
           <td style="font-family:Consolas,monospace;">${c.draf_ai}</td>
-          <td><span class="badge ${c.ok ? 'b-green' : 'b-red'}">${c.status}</span></td>
+          <td><span class="badge ${c.ok ? 'b-verify' : 'b-red'}">${c.status}</span></td>
         </tr>
       `).join('');
 
