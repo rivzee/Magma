@@ -7,6 +7,7 @@ renders concentric BPPTKG hazard zones, 6 km SW-NE sector, village markers,
 
 from __future__ import annotations
 
+import asyncio
 import io
 import math
 import time
@@ -30,7 +31,10 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
             return ImageFont.truetype(p, size)
         except OSError:
             continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def _latlon_to_world_px(lat: float, lon: float, zoom: int) -> Tuple[float, float]:
@@ -51,19 +55,32 @@ async def _fetch_osm_basemap(lat: float, lon: float, zoom: int, width: int, heig
 
     canvas = Image.new("RGBA", (width, height), (218, 234, 246, 255))
     headers = {"User-Agent": "VolcaAlert-OpenSource-Hackathon/1.0 (+https://github.com/rivzee/VolcaAlert)"}
-    async with httpx.AsyncClient(timeout=4.0, headers=headers) as client:
-        for tx in range(tx_min, tx_max + 1):
-            for ty in range(ty_min, ty_max + 1):
-                url = f"https://tile.openstreetmap.org/{zoom}/{tx}/{ty}.png"
-                try:
-                    r = await client.get(url)
-                    if r.status_code == 200:
-                        tile = Image.open(io.BytesIO(r.content)).convert("RGBA")
-                        ox = int(round(tx * _TILE_SIZE - left))
-                        oy = int(round(ty * _TILE_SIZE - top))
-                        canvas.paste(tile, (ox, oy))
-                except Exception:
-                    continue
+    coords = [(tx, ty) for tx in range(tx_min, tx_max + 1) for ty in range(ty_min, ty_max + 1)]
+
+    async def _get_tile(client: httpx.AsyncClient, tx: int, ty: int):
+        url = f"https://tile.openstreetmap.org/{zoom}/{tx}/{ty}.png"
+        try:
+            r = await client.get(url)
+            if r.status_code == 200:
+                return tx, ty, r.content
+        except Exception:
+            return None
+        return None
+
+    async with httpx.AsyncClient(timeout=3.0, headers=headers) as client:
+        results = await asyncio.gather(*(_get_tile(client, tx, ty) for tx, ty in coords))
+
+    for item in results:
+        if not item:
+            continue
+        tx, ty, raw = item
+        try:
+            tile = Image.open(io.BytesIO(raw)).convert("RGBA")
+            ox = int(round(tx * _TILE_SIZE - left))
+            oy = int(round(ty * _TILE_SIZE - top))
+            canvas.paste(tile, (ox, oy))
+        except Exception:
+            continue
     return canvas
 
 

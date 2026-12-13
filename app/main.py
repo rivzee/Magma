@@ -114,8 +114,9 @@ async def get_dashboard_state(
 
 
 @app.get("/feed.xml")
-async def rss_feed():
+async def rss_feed(request: Request):
     """Open-source RSS 2.0 feed of verified volcano mitigation articles."""
+    base_url = str(request.base_url).rstrip("/")
     items_xml: List[str] = []
     for meta in magma_client.list_volcanoes():
         var_data = await magma_client.get_latest_var(volcano_id=meta["id"])
@@ -130,7 +131,7 @@ async def rss_feed():
         items_xml.append(
             f"    <item>\n"
             f"      <title>{escape(art['judul'])}</title>\n"
-            f"      <link>http://127.0.0.1:8000/?volcano={escape(meta['id'])}</link>\n"
+            f"      <link>{escape(base_url)}/?volcano={escape(meta['id'])}</link>\n"
             f"      <guid isPermaLink=\"false\">volcaalert-{escape(meta['id'])}-{escape(var_data['waktu_rilis'])}</guid>\n"
             f"      <description>{escape(desc)}</description>\n"
             f"    </item>"
@@ -140,7 +141,7 @@ async def rss_feed():
         '<rss version="2.0">\n'
         "  <channel>\n"
         "    <title>VolcaAlert - Saluran Mitigasi Gunung Api Open Source</title>\n"
-        "    <link>http://127.0.0.1:8000/</link>\n"
+        f"    <link>{escape(base_url)}/</link>\n"
         "    <description>Sumber: MAGMA Indonesia, PVMBG. Aplikasi independen open source, bukan kanal peringatan resmi PVMBG.</description>\n"
         "    <language>id-ID</language>\n"
         + "\n".join(items_xml)
