@@ -72,6 +72,8 @@ async def health() -> Dict[str, Any]:
         "status": "ok",
         "mode": magma_client.mode,
         "engine": "deterministic-rule-based",
+        "has_credentials": bool(magma_client._bearer_token or (magma_client.app_id and magma_client.secret_key)),
+        "last_live_error": magma_client._last_live_error,
         "sumber": OFFICIAL_SOURCE_LABEL,
         "disclaimer": OFFICIAL_DISCLAIMER,
     }

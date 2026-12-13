@@ -46,6 +46,7 @@ class MagmaApiClient:
         self._last_login_ts: float = 0.0
         self._token_cache_path = Path(__file__).resolve().parent.parent / ".magma_token_cache.json"
         self._load_persisted_token()
+        self._last_live_error: Optional[str] = None
         self._cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 
     def _load_persisted_token(self) -> None:
@@ -178,7 +179,12 @@ class MagmaApiClient:
                     raw = resp.json()
                     payload = raw.get("data", raw) if isinstance(raw, dict) else dict(INDONESIA_VOLCANOES[vid])
                     payload["is_simulation"] = False
-            except Exception:
+                    self._last_live_error = None
+            except httpx.HTTPStatusError as exc:
+                self._last_live_error = f"HTTP {exc.response.status_code} pada {exc.request.url.path}"
+                payload = dict(INDONESIA_VOLCANOES[vid])
+            except Exception as exc:
+                self._last_live_error = f"{type(exc).__name__}: {str(exc)[:120]}"
                 payload = dict(INDONESIA_VOLCANOES[vid])
         else:
             payload = dict(INDONESIA_VOLCANOES[vid])
