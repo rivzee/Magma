@@ -1,9 +1,9 @@
-"""VolcaAlert - Lean Open-Source FastAPI Backend.
+"""VolcaAlert - Lean Open-Source FastAPI Backend (Deterministic, Zero-AI).
 
 Features:
-- Multi-volcano monitoring (?volcano=lewotobi|merapi|semeru|bromo)
+- 68 official Type-A Indonesian active volcanoes monitoring (?volcano=...)
 - Backend-only MAGMA API proxy + TTL cache
-- 3-Stage Agentic AI + Fact-Checker 4/4 (with live hallucination test mode)
+- Deterministic Haversine Geo-Parser & SOP PVMBG Mitigation Engine (0% hallucination)
 - Auto-generated OpenStreetMap + BPPTKG PNG hazard poster (/api/poster.png)
 - Open-Source RSS 2.0 broadcast feed (/feed.xml)
 - Authenticated operator publish endpoint (X-Operator-Token)
@@ -21,12 +21,12 @@ from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from app.agentic_pipeline import (
-    stage1_watcher_geoparser,
-    stage2_georag_writer,
-    stage3_fact_checker,
-)
 from app.magma_client import MagmaApiClient, OFFICIAL_DISCLAIMER, OFFICIAL_SOURCE_LABEL
+from app.mitigation_engine import (
+    build_mitigation_article,
+    parse_geo_hazards,
+    validate_output_integrity,
+)
 from app.notifiers import dispatch_notifications
 from app.poster_generator import generate_hazard_poster_png
 
@@ -37,9 +37,9 @@ STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI(
     title="VolcaAlert Open-Source API",
-    version="1.1.0",
+    version="1.2.0",
     description=(
-        "Aplikasi independen konversi data gunung api menjadi artikel mitigasi, poster peta, & saluran siaga. "
+        "Aplikasi independen open source konversi data gunung api menjadi artikel mitigasi, poster peta, & saluran siaga. "
         "Sumber data: MAGMA Indonesia, PVMBG. Bukan merupakan kanal peringatan resmi PVMBG."
     ),
 )
@@ -71,6 +71,7 @@ async def health() -> Dict[str, Any]:
     return {
         "status": "ok",
         "mode": magma_client.mode,
+        "engine": "deterministic-rule-based",
         "sumber": OFFICIAL_SOURCE_LABEL,
         "disclaimer": OFFICIAL_DISCLAIMER,
     }
@@ -89,26 +90,25 @@ async def get_history() -> Dict[str, Any]:
 @app.get("/api/poster.png")
 async def get_poster_png(volcano: str = Query(default="lewotobi")):
     var_data = await magma_client.get_latest_var(volcano_id=volcano)
-    s1 = stage1_watcher_geoparser(var_data)
-    png = await generate_hazard_poster_png(var_data, s1["desa_terpetakan"])
+    geo = parse_geo_hazards(var_data)
+    png = await generate_hazard_poster_png(var_data, geo["desa_terpetakan"])
     return Response(content=png, media_type="image/png")
 
 
 @app.get("/api/dashboard")
 async def get_dashboard_state(
     volcano: str = Query(default="lewotobi"),
-    simulate_hallucination: bool = Query(default=False),
 ) -> Dict[str, Any]:
     var_data = await magma_client.get_latest_var(volcano_id=volcano)
-    s1 = stage1_watcher_geoparser(var_data)
-    s2 = await stage2_georag_writer(var_data, simulate_hallucination=simulate_hallucination)
-    s3 = stage3_fact_checker(var_data, s2["draf"])
+    geo = parse_geo_hazards(var_data)
+    generated = build_mitigation_article(var_data, geo)
+    integrity = validate_output_integrity(var_data, generated)
     return {
         "volcanoes": magma_client.list_volcanoes(),
         "var": var_data,
-        "stage1_watcher": s1,
-        "stage2_writer": s2,
-        "stage3_fact_checker": s3,
+        "geo_parser": geo,
+        "mitigation_engine": generated,
+        "integrity_check": integrity,
         "riwayat_siaran": BROADCAST_HISTORY[-5:],
     }
 
@@ -119,9 +119,9 @@ async def rss_feed():
     items_xml: List[str] = []
     for meta in magma_client.list_volcanoes():
         var_data = await magma_client.get_latest_var(volcano_id=meta["id"])
-        s2 = await stage2_georag_writer(var_data)
-        s3 = stage3_fact_checker(var_data, s2["draf"])
-        art = s3["output_terverifikasi"]["artikel"]
+        geo = parse_geo_hazards(var_data)
+        generated = build_mitigation_article(var_data, geo)
+        art = generated["artikel"]
         desc = (
             f"{art['bahasa_awam']} "
             f"Area bahaya: {var_data['radius_utama_km']} km &amp; sektoral {var_data['radius_sektoral_km']} km {var_data['arah_sektoral']}. "
@@ -156,21 +156,21 @@ async def operator_broadcast(
 ) -> Dict[str, Any]:
     _verify_operator(x_operator_token)
     var_data = await magma_client.get_latest_var(volcano_id=volcano)
-    s1 = stage1_watcher_geoparser(var_data)
-    s2 = await stage2_georag_writer(var_data)
-    s3 = stage3_fact_checker(var_data, s2["draf"])
-    verified = s3["output_terverifikasi"]
+    geo = parse_geo_hazards(var_data)
+    generated = build_mitigation_article(var_data, geo)
+    integrity = validate_output_integrity(var_data, generated)
+    verified = integrity["output_terverifikasi"]
 
     dispatches = await dispatch_notifications(
         title=f"{var_data['level_aktivitas']} - {var_data['gunung']}",
         message_wa=verified["pesan_5_detik"],
         sms_2g=verified["sms_2g"],
-        target_villages=s1["desa_terpetakan"],
+        target_villages=geo["desa_terpetakan"],
     )
     record = {
         "gunung": var_data["gunung"],
         "status": var_data["level_aktivitas"],
-        "lulus_guardrail": s3["lulus_semua"],
+        "lulus_integritas": integrity["lulus_semua"],
         "hasil_adapter": dispatches,
     }
     BROADCAST_HISTORY.append(record)

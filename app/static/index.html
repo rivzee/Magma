@@ -278,7 +278,7 @@
     <nav class="nav-tabs">
       <button class="nav-tab active" id="tabBtn-citizen" onclick="switchTab('citizen', this)">Saluran &amp; Artikel Siaga</button>
       <button class="nav-tab" id="tabBtn-directory" onclick="switchTab('directory', this)">Direktori &amp; Riwayat Nusantara (68 Gunung)</button>
-      <button class="nav-tab" id="tabBtn-ai" onclick="switchTab('ai', this)">Pipeline Agentic AI &amp; API MAGMA</button>
+      <button class="nav-tab" id="tabBtn-pipeline" onclick="switchTab('pipeline', this)">Alur Data API MAGMA &amp; Penerbitan</button>
     </nav>
     <div class="sim-pill"><span class="sim-dot"></span><span id="modeBadge">Mode Simulasi</span></div>
   </header>
@@ -499,8 +499,8 @@
       </div>
     </section>
 
-    <!-- TAB 3: PIPELINE AGENTIC AI & API MAGMA -->
-    <section id="view-ai" class="view">
+    <!-- TAB 3: ALUR DATA API MAGMA & PENERBITAN (DETERMINISTIK TANPA AI) -->
+    <section id="view-pipeline" class="view">
       <div class="grid-3">
         <div>
           <div class="card">
@@ -518,46 +518,40 @@
         <div>
           <div class="card" style="padding:12px 16px;margin-bottom:4px;">
             <div class="card-head" style="margin-bottom:6px;">
-              <h2 class="card-title">2.1 Watcher &amp; Geo-Parser Agent</h2>
-              <span class="badge b-neutral"><span class="dot-info"></span>0.4 dtk</span>
+              <h2 class="card-title">2.1 Geo-Parser Haversine</h2>
+              <span class="badge b-neutral"><span class="dot-info"></span>2 ms</span>
             </div>
-            <p id="agent1Desc" style="font-size:12.5px;margin:0;color:#334155;">
+            <p id="geoParserDesc" style="font-size:12.5px;margin:0;color:#334155;">
               Mendeteksi pembaruan status dari API MAGMA dan menghitung jarak Haversine kawah ke desa terdampak.
             </p>
           </div>
           <div class="pipe-conn"><span class="pipe-pill">Payload JSON MAGMA &bull; Daftar Desa Terdampak</span></div>
           <div class="card" style="padding:12px 16px;margin-bottom:4px;">
             <div class="card-head" style="margin-bottom:6px;">
-              <h2 class="card-title">2.2 Geo-RAG Mitigation Writer</h2>
-              <span class="badge b-neutral" id="writerEngine">Open Source Engine</span>
+              <h2 class="card-title">2.2 Generator Artikel &amp; Poster Peta</h2>
+              <span class="badge b-neutral" id="writerEngine">SOP PVMBG (Tanpa AI)</span>
             </div>
             <p style="font-size:12.5px;margin:0;color:#334155;">
-              Mengonversi data teknis PVMBG menjadi artikel mitigasi 8 bagian, poster peta OpenStreetMap PNG, dan ringkasan Saluran WA.
+              Mengonversi data teknis PVMBG secara deterministik menjadi artikel mitigasi mendalam + FAQ warga, poster peta OpenStreetMap PNG, dan ringkasan Saluran WA.
             </p>
           </div>
-          <div class="pipe-conn"><span class="pipe-pill verify">Uji Silang Draf AI vs Angka Resmi PVMBG</span></div>
+          <div class="pipe-conn"><span class="pipe-pill verify">Uji Integritas Output vs Angka Resmi PVMBG</span></div>
           <div id="fcCard" class="card" style="border-color:#86EFAC;padding:14px 16px;margin-bottom:10px;">
             <div class="card-head" style="margin-bottom:8px;">
-              <h2 class="card-title">2.3 Fact-Checker Validator</h2>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <button id="hallucinationBtn" class="btn btn-sec" style="padding:4px 10px;font-size:11px;border-color:#DC2626;color:#991B1B;" onclick="toggleHallucinationTest()">Uji AI Salah</button>
-                <span class="badge b-verify" id="fcBadge">LULUS 4/4</span>
-              </div>
-            </div>
-            <div id="fallbackAlert" style="display:none;background:#FEF2F2;border:1px solid #DC2626;color:#991B1B;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;">
-              GUARDRAIL AKTIF: Draf AI mengandung selisih radius dan klaim jam letusan! Draf AI dibatalkan, sistem otomatis beralih ke Template Baku PVMBG (Deterministic Fallback).
+              <h2 class="card-title">2.3 Verifikasi Integritas Data</h2>
+              <span class="badge b-verify" id="fcBadge">LULUS 4/4</span>
             </div>
             <table>
               <thead>
-                <tr><th>Parameter</th><th>JSON MAGMA</th><th>Draf AI</th><th>Status</th></tr>
+                <tr><th>Parameter</th><th>JSON MAGMA</th><th>Hasil Artikel</th><th>Status</th></tr>
               </thead>
               <tbody id="fcTableBody"></tbody>
             </table>
           </div>
-          <div class="card" style="background:#FFF7ED;border-color:#FED7AA;padding:10px 14px;">
-            <strong style="font-size:12px;color:#9A3412;">Protokol Proteksi Kegagalan (Deterministic Fallback)</strong>
+          <div class="card" style="background:#F8FAFC;border-color:#CBD5E1;padding:10px 14px;">
+            <strong style="font-size:12px;color:#0F172A;">Arsitektur Deterministik (Tanpa AI / 0% Risiko Halusinasi)</strong>
             <p style="font-size:11.5px;margin:3px 0 0;color:#334155;">
-              Jika ditemukan selisih radius, status, arah sektoral, atau klaim jam letusan, sistem otomatis membatalkan teks AI dan memakai Template Baku PVMBG.
+              Seluruh narasi, radius bahaya, dan rekomendasi keselamatan dibangun langsung dari payload resmi PVMBG menggunakan aturan baku kebencanaan tanpa ketergantungan API pihak ketiga.
             </p>
           </div>
         </div>
@@ -594,11 +588,9 @@
     let INDONESIA_MARKERS = [];
     let NATIONAL_HISTORY = null;
     let CURRENT_VOLCANO = new URLSearchParams(window.location.search).get('volcano') || 'lewotobi';
-    let SIMULATE_HALLUCINATION = false;
 
     function openVolcanoFromDirectory(vid) {
       CURRENT_VOLCANO = vid;
-      SIMULATE_HALLUCINATION = false;
       switchTab('citizen', document.getElementById('tabBtn-citizen'));
       loadDashboard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -694,12 +686,6 @@
 
     function onVolcanoChange(vid) {
       CURRENT_VOLCANO = vid;
-      SIMULATE_HALLUCINATION = false;
-      loadDashboard();
-    }
-
-    function toggleHallucinationTest() {
-      SIMULATE_HALLUCINATION = !SIMULATE_HALLUCINATION;
       loadDashboard();
     }
 
@@ -766,8 +752,8 @@
         .addTo(DETAIL_MAP)
         .bindPopup(`<strong>${v.gunung}</strong><br />${v.level_aktivitas}<br />Kolom Abu: ${v.kolom_abu}<br />Tremor: ${v.kegempaan.tremor_amplitudo_mm} mm`);
 
-      const boru = STATE.stage1_watcher.desa_terpetakan.find(x => x.is_posko);
-      STATE.stage1_watcher.desa_terpetakan.forEach((d, idx) => {
+      const boru = STATE.geo_parser.desa_terpetakan.find(x => x.is_posko);
+      STATE.geo_parser.desa_terpetakan.forEach((d, idx) => {
         const col = d.is_posko ? '#2B7A21' : (d.zona === 'KRB III' ? '#DC2626' : '#C2410C');
         const m = L.circleMarker([d.lat, d.lon], { radius: 7, color: '#FFF', fillColor: col, fillOpacity: 1, weight: 2 })
           .addTo(DETAIL_MAP)
@@ -790,7 +776,7 @@
 
     function shareToGroup() {
       if (!STATE) return;
-      const out = STATE.stage3_fact_checker.output_terverifikasi;
+      const out = STATE.integrity_check.output_terverifikasi;
       const txt = `${out.pesan_5_detik}\nBaca artikel lengkap: https://volcaalert.id/artikel/${CURRENT_VOLCANO}\nSumber: MAGMA Indonesia, PVMBG (Bukan kanal resmi PVMBG)`;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
       showToast('Ringkasan peringatan dan tautan artikel disalin. Siap diteruskan ke Grup WA Desa.');
@@ -798,7 +784,7 @@
 
     function saveOfflineArticle() {
       if (!STATE) return;
-      localStorage.setItem('volcaalert_offline_article', JSON.stringify(STATE.stage3_fact_checker.output_terverifikasi.artikel));
+      localStorage.setItem('volcaalert_offline_article', JSON.stringify(STATE.integrity_check.output_terverifikasi.artikel));
       showToast('Artikel mitigasi tersimpan di penyimpanan offline browser.');
     }
 
@@ -821,7 +807,7 @@
     }
 
     async function loadDashboard() {
-      const url = `/api/dashboard?volcano=${encodeURIComponent(CURRENT_VOLCANO)}&simulate_hallucination=${SIMULATE_HALLUCINATION}`;
+      const url = `/api/dashboard?volcano=${encodeURIComponent(CURRENT_VOLCANO)}`;
       const res = await fetch(url);
       STATE = await res.json();
       const sel = document.getElementById('volcanoSelect');
@@ -840,8 +826,8 @@
       }
       if (sel) sel.value = CURRENT_VOLCANO;
       const v = STATE.var;
-      const fc = STATE.stage3_fact_checker;
-      const out = fc.output_terverifikasi;
+      const ic = STATE.integrity_check;
+      const out = ic.output_terverifikasi;
       const lvlColors = { 1: ['#46B538', '#2F8524', '#0F172A'], 2: ['#FACC15', '#CA8A04', '#0F172A'], 3: ['#F48C56', '#C2410C', '#0F172A'], 4: ['#DC2626', '#991B1B', '#FFFFFF'] };
       const [bgL, stL, fgL] = lvlColors[v.level_kode] || lvlColors[3];
 
@@ -874,19 +860,13 @@
       const detLvlCard = document.getElementById('detLevelCard');
       detLvlCard.style.background = bgL; detLvlCard.style.borderColor = stL;
 
-      // Guardrail Hallucination Test UI state
       const fcCard = document.getElementById('fcCard');
       const fcBadge = document.getElementById('fcBadge');
-      const fbAlert = document.getElementById('fallbackAlert');
-      const hBtn = document.getElementById('hallucinationBtn');
-      fcCard.style.borderColor = fc.lulus_semua ? '#86EFAC' : 'var(--lv4)';
-      fcBadge.className = `badge ${fc.lulus_semua ? 'b-verify' : 'b-red'}`;
-      fbAlert.style.display = fc.fallback_digunakan ? 'block' : 'none';
-      hBtn.textContent = SIMULATE_HALLUCINATION ? 'Mode Normal' : 'Uji AI Salah';
+      fcCard.style.borderColor = ic.lulus_semua ? '#86EFAC' : 'var(--lv4)';
+      fcBadge.className = `badge ${ic.lulus_semua ? 'b-verify' : 'b-red'}`;
 
-      // Dynamic Agent 1 description matching selected volcano
-      const nDesa = STATE.stage1_watcher.desa_terpetakan.length;
-      document.getElementById('agent1Desc').textContent =
+      const nDesa = STATE.geo_parser.desa_terpetakan.length;
+      document.getElementById('geoParserDesc').textContent =
         `Mendeteksi pembaruan ${v.gunung} (${v.level_aktivitas}) dari API MAGMA dan menghitung jarak Haversine ke ${nDesa} titik pemukiman/posko.`;
 
       const kvs = [
@@ -901,13 +881,13 @@
         `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${val}</span></div>`
       ).join('');
 
-      document.getElementById('writerEngine').textContent = STATE.stage2_writer.engine.slice(0, 26);
-      document.getElementById('fcBadge').textContent = fc.lulus_semua ? 'LULUS 4/4' : fc.ringkasan_lulus;
-      document.getElementById('fcTableBody').innerHTML = fc.checks.map(c => `
+      document.getElementById('writerEngine').textContent = STATE.mitigation_engine.engine;
+      document.getElementById('fcBadge').textContent = ic.lulus_semua ? 'LULUS 4/4' : ic.ringkasan_lulus;
+      document.getElementById('fcTableBody').innerHTML = ic.checks.map(c => `
         <tr>
           <td><strong>${c.parameter}</strong></td>
           <td style="font-family:Consolas,monospace;">${c.json_magma}</td>
-          <td style="font-family:Consolas,monospace;">${c.draf_ai}</td>
+          <td style="font-family:Consolas,monospace;">${c.hasil_artikel}</td>
           <td><span class="badge ${c.ok ? 'b-verify' : 'b-red'}">${c.status}</span></td>
         </tr>
       `).join('');
@@ -927,7 +907,7 @@
       document.getElementById('detKoord').textContent = `Kawah: ${v.koordinat.lat}, ${v.koordinat.lon}`;
       document.getElementById('detVona').textContent = v.kode_vona;
 
-      document.getElementById('detailVillagesBody').innerHTML = STATE.stage1_watcher.desa_terpetakan.map(d => {
+      document.getElementById('detailVillagesBody').innerHTML = STATE.geo_parser.desa_terpetakan.map(d => {
         const awam = d.is_posko ? '<span class="badge b-green">POSKO AMAN</span>' : (
           d.zona === 'KRB III' ? '<span class="badge b-red">WAJIB MENGUNGSI</span>' : '<span class="badge b-orange">WASPADA ABU</span>'
         );
@@ -943,9 +923,13 @@
       const zoneTitleCol = { merah: '#991B1B', kuning: '#854D0E', hijau: '#166534' };
       document.getElementById('articleCards').innerHTML = `
         <div class="card" style="margin:0;">
-          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:4px;">1. RINGKASAN &amp; ARTI DATA KEGEMPAAN PVMBG</div>
-          <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#0F172A;">${art.ringkasan_profil || ''}</p>
-          <p style="margin:0;font-size:13px;color:#334155;line-height:1.6;">${art.bahasa_awam}</p>
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:6px;">1. RINGKASAN KONDISI &amp; ARTI STATUS PVMBG</div>
+          <p style="margin:0 0 8px;font-size:13.5px;font-weight:700;color:#0F172A;line-height:1.5;">${art.ringkasan_profil || ''}</p>
+          <p style="margin:0 0 8px;font-size:13px;color:#334155;line-height:1.65;">${art.arti_status || ''}</p>
+          <div style="background:#FFF7ED;border-left:3px solid #C2410C;border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;color:#9A3412;">
+            <strong>Arahan Utama:</strong> ${art.aksi_utama || ''}
+          </div>
+          <p style="margin:0;font-size:13px;color:#334155;line-height:1.65;">${art.bahasa_awam}</p>
         </div>
         <div class="card" style="margin:0;">
           <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">2. KARAKTERISTIK &amp; JENIS ANCAMAN BAHAYA SPESIFIK</div>
@@ -953,7 +937,7 @@
             ${(art.jenis_ancaman || []).map(a => `
               <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">
                 <strong style="font-size:12.5px;color:#0F172A;">${a.judul}</strong>
-                <p style="margin:4px 0 0;font-size:12.5px;color:#334155;line-height:1.55;">${a.isi}</p>
+                <p style="margin:4px 0 0;font-size:12.5px;color:#334155;line-height:1.6;">${a.isi}</p>
               </div>
             `).join('')}
           </div>
@@ -964,29 +948,40 @@
             ${(art.tindakan_per_zona || []).map(z => `
               <div style="background:${zoneBg[z.warna] || '#F8FAFC;border-color:#CBD5E1'};border:1px solid;border-radius:8px;padding:10px 12px;">
                 <strong style="font-size:12.5px;color:${zoneTitleCol[z.warna] || '#0F172A'};">${z.zona}</strong>
-                <p style="margin:4px 0 0;font-size:12.5px;color:#1E293B;line-height:1.5;">${z.aksi}</p>
+                <p style="margin:4px 0 0;font-size:12.5px;color:#1E293B;line-height:1.55;">${z.aksi}</p>
               </div>
             `).join('')}
           </div>
         </div>
         <div class="card" style="margin:0;">
           <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:6px;">4. PERLINDUNGAN KESEHATAN, AIR BERSIH &amp; BANGUNAN</div>
-          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.6;">
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.65;">
             ${(art.kesehatan_perlindungan || []).map(k => `<li style="margin-bottom:6px;">${k}</li>`).join('')}
           </ul>
         </div>
         <div class="card" style="margin:0;background:#FFF7ED;border-color:#FDBA74;">
           <div style="font-size:11px;font-weight:800;color:#9A3412;letter-spacing:0.3px;margin-bottom:4px;">5. POSKO PENGUNGSIAN &amp; KONTAK DARURAT WILAYAH</div>
-          <p style="margin:0;font-size:13px;color:#0F172A;line-height:1.55;">${art.posko}</p>
+          <p style="margin:0;font-size:13px;color:#0F172A;line-height:1.6;">${art.posko}</p>
         </div>
         <div class="card" style="margin:0;">
           <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:6px;">6. CHECKLIST TAS SIAGA &amp; PERSIAPAN SEBELUM MENGUNGSI</div>
-          <ol style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.6;">
+          <ol style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.65;">
             ${art.checklist.map(c => `<li style="margin-bottom:6px;">${c}</li>`).join('')}
           </ol>
         </div>
         <div class="card" style="margin:0;">
-          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">7. RIWAYAT KRONOLOGI RILIS AKTIVITAS (${v.gunung.toUpperCase()})</div>
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">7. TANYA JAWAB PRAKTIS WARGA (FAQ)</div>
+          <div style="display:grid;gap:8px;">
+            ${(art.faq_warga || []).map(f => `
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">
+                <strong style="font-size:12.5px;color:#0F172A;">${f.tanya}</strong>
+                <p style="margin:4px 0 0;font-size:12.5px;color:#334155;line-height:1.6;">${f.jawab}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div style="font-size:11px;font-weight:800;color:#C2410C;letter-spacing:0.3px;margin-bottom:8px;">8. RIWAYAT KRONOLOGI RILIS AKTIVITAS (${v.gunung.toUpperCase()})</div>
           <div style="display:grid;gap:8px;">
             ${(art.riwayat_rilis || []).map(r => `
               <div style="background:#F8FAFC;border-left:3px solid #C2410C;border-radius:6px;padding:8px 10px;">
@@ -997,8 +992,8 @@
           </div>
         </div>
         <div class="card" style="margin:0;background:#F8FAFC;">
-          <div style="font-size:11px;font-weight:800;color:#475569;letter-spacing:0.3px;margin-bottom:4px;">8. RUJUKAN DATA &amp; KETERBATASAN SISTEM</div>
-          <p style="margin:0;font-size:12px;color:#475569;line-height:1.55;">${art.rujukan_resmi || ''}</p>
+          <div style="font-size:11px;font-weight:800;color:#475569;letter-spacing:0.3px;margin-bottom:4px;">9. RUJUKAN DATA &amp; KETERBATASAN SISTEM</div>
+          <p style="margin:0;font-size:12px;color:#475569;line-height:1.6;">${art.rujukan_resmi || ''}</p>
         </div>
       `;
 
