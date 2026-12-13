@@ -16,7 +16,7 @@ import httpx
 
 from app.volcano_catalog import INDONESIA_VOLCANOES
 
-WITA = timezone(timedelta(hours=8))
+WIB = timezone(timedelta(hours=7))
 
 OFFICIAL_SOURCE_LABEL = "MAGMA Indonesia, PVMBG"
 OFFICIAL_DISCLAIMER = (
@@ -25,8 +25,8 @@ OFFICIAL_DISCLAIMER = (
 )
 
 
-def _now_wita_str() -> str:
-    return datetime.now(WITA).strftime("%Y-%m-%d %H:%M WITA")
+def _now_wib_str() -> str:
+    return datetime.now(WIB).strftime("%Y-%m-%d %H:%M WIB")
 
 
 class MagmaApiClient:
@@ -95,7 +95,7 @@ class MagmaApiClient:
             "riwayat_nasional": feed[:30],
             "atribusi": {
                 "sumber": OFFICIAL_SOURCE_LABEL,
-                "waktu_diperbarui": _now_wita_str(),
+                "waktu_diperbarui": _now_wib_str(),
                 "disclaimer": OFFICIAL_DISCLAIMER,
             },
         }
@@ -160,7 +160,7 @@ class MagmaApiClient:
         enriched = dict(payload)
         enriched["atribusi"] = {
             "sumber": OFFICIAL_SOURCE_LABEL,
-            "waktu_diperbarui": _now_wita_str(),
+            "waktu_diperbarui": _now_wib_str(),
             "usia_cache_detik": round(cache_age_sec, 1),
             "cache_kedaluwarsa": is_stale,
             "disclaimer": OFFICIAL_DISCLAIMER,
