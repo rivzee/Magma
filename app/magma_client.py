@@ -7,9 +7,11 @@ and per-volcano TTL caching (>= 10s).
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
@@ -40,9 +42,36 @@ class MagmaApiClient:
         self.cache_ttl = max(10, int(os.getenv("MAGMA_CACHE_TTL_SECONDS", "60")))
         self.min_poll_interval = max(3, int(os.getenv("MAGMA_MIN_POLL_INTERVAL_SECONDS", "10")))
 
-        self._bearer_token: Optional[str] = None
+        self._bearer_token: Optional[str] = os.getenv("MAGMA_BEARER_TOKEN", "").strip() or None
         self._last_login_ts: float = 0.0
+        self._token_cache_path = Path(__file__).resolve().parent.parent / ".magma_token_cache.json"
+        self._load_persisted_token()
         self._cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+
+    def _load_persisted_token(self) -> None:
+        if self._bearer_token:
+            return
+        for p in (self._token_cache_path, Path("/tmp/.magma_token_cache.json")):
+            try:
+                if p.exists():
+                    data = json.loads(p.read_text(encoding="utf-8"))
+                    tok = str(data.get("token") or "").strip()
+                    ts = float(data.get("ts") or 0.0)
+                    if tok and (time.time() - ts) < 3540:
+                        self._bearer_token = tok
+                        self._last_login_ts = ts
+                        return
+            except Exception:
+                continue
+
+    def _save_persisted_token(self, token: str, ts: float) -> None:
+        payload = json.dumps({"token": token, "ts": ts})
+        for p in (self._token_cache_path, Path("/tmp/.magma_token_cache.json")):
+            try:
+                p.write_text(payload, encoding="utf-8")
+                return
+            except Exception:
+                continue
 
     def list_volcanoes(self) -> List[Dict[str, Any]]:
         return [
@@ -117,6 +146,8 @@ class MagmaApiClient:
             data = resp.json()
             self._bearer_token = data.get("access_token") or data.get("token")
             self._last_login_ts = now
+            if self._bearer_token:
+                self._save_persisted_token(self._bearer_token, now)
             return self._bearer_token
 
     async def get_latest_var(self, volcano_id: str = "tangkuban_parahu", force_refresh: bool = False) -> Dict[str, Any]:
@@ -132,7 +163,7 @@ class MagmaApiClient:
                 return self._wrap_attribution(cached_payload, age)
 
         payload: Dict[str, Any]
-        if self.mode == "live" and self.app_id and self.secret_key:
+        if self.mode == "live" and (self._bearer_token or (self.app_id and self.secret_key)):
             try:
                 token = await self._ensure_bearer_token()
                 if not token:

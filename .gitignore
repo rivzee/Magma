@@ -8,6 +8,7 @@ video/
 .env
 .env.local
 .env.*.local
+.magma_token_cache.json
 
 # Build & runtime caches
 __pycache__/
