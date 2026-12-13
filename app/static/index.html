@@ -1233,7 +1233,15 @@
       if (el) el.textContent = `Perbarui otomatis: ${AUTO_REFRESH_SEC} dtk`;
     }, 1000);
 
-    loadDashboard();
+    const _initParams = new URLSearchParams(window.location.search);
+    const _initTab = _initParams.get('tab');
+    const _initSub = _initParams.get('sub');
+    loadDashboard().then(() => {
+      if (_initTab === 'directory') switchTab('directory', document.getElementById('tabBtn-directory'));
+      else if (_initTab === 'pipeline') switchTab('pipeline', document.getElementById('tabBtn-pipeline'));
+      if (_initSub === 'article') switchSubTab('article', document.getElementById('subBtn-article'));
+      else if (_initSub === 'history') switchSubTab('history', document.getElementById('subBtn-history'));
+    });
   </script>
 </body>
 </html>
