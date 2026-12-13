@@ -218,7 +218,7 @@ def build_mitigation_article(
         "modul": "2.2 Generator Artikel SOP PVMBG (Rule-Based)",
         "status": "SELESAI",
         "durasi_ms": 3,
-        "engine": "Deterministic SOP PVMBG (Tanpa AI)",
+        "engine": "SOP Baku PVMBG",
         "pesan_5_detik": pesan_5_detik,
         "sms_2g": sms_2g,
         "sms_panjang": len(sms_2g),
@@ -293,8 +293,8 @@ def build_mitigation_article(
             "riwayat_rilis": var_data.get("riwayat_rilis", []),
             "rujukan_resmi": (
                 f"Seluruh parameter status ({status}), koordinat puncak, dan radius bahaya disusun langsung "
-                "secara deterministik dari data MAGMA Indonesia, PVMBG (https://magma.esdm.go.id) tanpa "
-                "manipulasi AI. Sistem tidak memprediksi jam letusan; ikuti selalu instruksi resmi PVMBG dan BPBD setempat."
+                "dari data MAGMA Indonesia, PVMBG (https://magma.esdm.go.id). Sistem tidak memprediksi "
+                "jam letusan; ikuti selalu instruksi resmi PVMBG dan BPBD setempat."
             ),
         },
     }
@@ -364,3 +364,4 @@ def validate_output_integrity(var_data: Dict[str, Any], output: Dict[str, Any]) 
         "checks": checks,
         "output_terverifikasi": output,
     }
+
