@@ -88,7 +88,7 @@ async def get_history() -> Dict[str, Any]:
 
 
 @app.get("/api/poster.png")
-async def get_poster_png(volcano: str = Query(default="lewotobi")):
+async def get_poster_png(volcano: str = Query(default="tangkuban_parahu")):
     var_data = await magma_client.get_latest_var(volcano_id=volcano)
     geo = parse_geo_hazards(var_data)
     png = await generate_hazard_poster_png(var_data, geo["desa_terpetakan"])
@@ -97,7 +97,7 @@ async def get_poster_png(volcano: str = Query(default="lewotobi")):
 
 @app.get("/api/dashboard")
 async def get_dashboard_state(
-    volcano: str = Query(default="lewotobi"),
+    volcano: str = Query(default="tangkuban_parahu"),
 ) -> Dict[str, Any]:
     var_data = await magma_client.get_latest_var(volcano_id=volcano)
     geo = parse_geo_hazards(var_data)
@@ -151,7 +151,7 @@ async def rss_feed():
 
 @app.post("/api/operator/broadcast")
 async def operator_broadcast(
-    volcano: str = Query(default="lewotobi"),
+    volcano: str = Query(default="tangkuban_parahu"),
     x_operator_token: Optional[str] = Header(default=None),
 ) -> Dict[str, Any]:
     _verify_operator(x_operator_token)

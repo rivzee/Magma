@@ -119,10 +119,10 @@ class MagmaApiClient:
             self._last_login_ts = now
             return self._bearer_token
 
-    async def get_latest_var(self, volcano_id: str = "lewotobi", force_refresh: bool = False) -> Dict[str, Any]:
+    async def get_latest_var(self, volcano_id: str = "tangkuban_parahu", force_refresh: bool = False) -> Dict[str, Any]:
         vid = volcano_id.strip().lower()
         if vid not in INDONESIA_VOLCANOES:
-            vid = "lewotobi"
+            vid = "tangkuban_parahu"
         now = time.time()
 
         if vid in self._cache:

@@ -306,7 +306,7 @@
   <div class="alert-strip">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <select id="volcanoSelect" class="volc-select" onchange="onVolcanoChange(this.value)" aria-label="Pilih Gunung Api Indonesia">
-        <option value="lewotobi">Memuat 68 gunung api Indonesia...</option>
+        <option value="tangkuban_parahu">Memuat 68 gunung api Indonesia...</option>
       </select>
       <span class="level-pill" id="topLevel">LEVEL III (SIAGA)</span>
       <span class="coord-chip" id="topCoords">-8.5389, 122.7750</span>
@@ -343,8 +343,8 @@
               <div id="waBannerBox" style="background:var(--lv3-cta);color:#FFF;padding:6px 10px;border-radius:6px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
                 <span id="waBannerTitle">SIAGA LEVEL III : G. LEWOTOBI</span><span id="waBannerTime">14:20</span>
               </div>
-              <a id="posterOpenLink" class="poster-link" href="/api/poster.png?volcano=lewotobi" target="_blank" title="Buka poster peta resolusi penuh">
-                <img id="posterImg" src="/api/poster.png?volcano=lewotobi" alt="Poster Area Bahaya Gunung Api" />
+              <a id="posterOpenLink" class="poster-link" href="/api/poster.png?volcano=tangkuban_parahu" target="_blank" title="Buka poster peta resolusi penuh">
+                <img id="posterImg" src="/api/poster.png?volcano=tangkuban_parahu" alt="Poster Area Bahaya Gunung Api" />
               </a>
               <div id="waAlertBody" style="white-space:pre-line;margin-bottom:8px;"></div>
               <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
@@ -359,10 +359,10 @@
                 <a id="waForwardLink" href="#" target="_blank" rel="noopener" onclick="shareToGroup()" style="color:#075E54;font-weight:700;text-decoration:none;">Teruskan ke WhatsApp</a>
               </div>
             </div>
-            <div class="bubble-bot">
-              <div style="font-size:11px;font-weight:800;color:var(--lv3-cta);">UPDATE 08:00 WITA | LEVEL III (SIAGA)</div>
-              <div style="margin:4px 0;color:#334155;">Kolom abu teramati 600 m ke Barat Daya. Warga jarak 5-6 km tetap siaga masker dan pantau saluran ini.</div>
-              <a href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;">https://volcaalert.id/artikel/lewotobi-0800</a>
+            <div class="bubble-bot" id="waPrevBubble">
+              <div id="waPrevHead" style="font-size:11px;font-weight:800;color:var(--lv3-cta);">RIWAYAT SEBELUMNYA</div>
+              <div id="waPrevBody" style="margin:4px 0;color:#334155;">Memuat riwayat pemantauan gunung api...</div>
+              <a id="waPrevLink" href="#portalDetail" onclick="focusDetailPortal();return false;" style="color:#1D4ED8;font-weight:700;font-size:11px;">Lihat kronologi lengkap</a>
             </div>
           </div>
           <div style="background:#FFF7ED;border-top:1px solid #FB923C;padding:10px 12px;">
@@ -377,7 +377,7 @@
             <div class="card-head">
               <h2 style="margin:0;font-size:20px;" id="portalHeadline">Tekanan Magma Meningkat: Mengapa Area 5-6 Km Harus Dikosongkan</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a id="posterDownloadBtn" class="btn btn-sec" href="/api/poster.png?volcano=lewotobi" download="volcaalert-poster-lewotobi.png">Unduh Poster PNG</a>
+                <a id="posterDownloadBtn" class="btn btn-sec" href="/api/poster.png?volcano=tangkuban_parahu" download="volcaalert-poster-tangkuban_parahu.png">Unduh Poster PNG</a>
                 <a class="btn btn-sec" href="/feed.xml" target="_blank">RSS Feed</a>
                 <button class="btn btn-sec" onclick="saveOfflineArticle()">Simpan Offline</button>
                 <a id="waShareBtn" class="btn btn-green" href="#" target="_blank" rel="noopener" onclick="shareToGroup()">Teruskan ke WA</a>
@@ -610,7 +610,7 @@
     let INDONESIA_MAP = null;
     let INDONESIA_MARKERS = [];
     let NATIONAL_HISTORY = null;
-    let CURRENT_VOLCANO = new URLSearchParams(window.location.search).get('volcano') || 'lewotobi';
+    let CURRENT_VOLCANO = new URLSearchParams(window.location.search).get('volcano') || 'tangkuban_parahu';
     let AUTO_REFRESH_SEC = 60;
 
     function syncVolcanoUrl(vid) {
@@ -915,6 +915,11 @@
       document.getElementById('posterDownloadBtn').download = `volcaalert-poster-${CURRENT_VOLCANO}.png`;
       document.getElementById('waBannerTitle').textContent = `${v.level_aktivitas.toUpperCase()} : ${v.gunung.toUpperCase()}`;
       document.getElementById('waBannerTime').textContent = v.waktu_rilis.slice(-10);
+      const prevHist = (v.riwayat_rilis || [])[1] || (v.riwayat_rilis || [])[0];
+      if (prevHist) {
+        document.getElementById('waPrevHead').textContent = `UPDATE ${prevHist.waktu} | ${prevHist.status.toUpperCase()}`;
+        document.getElementById('waPrevBody').textContent = prevHist.ringkasan;
+      }
       const sharePageUrl = `${window.location.origin}/?volcano=${encodeURIComponent(CURRENT_VOLCANO)}`;
       document.getElementById('waArtLink').textContent = sharePageUrl;
       document.getElementById('waArtTitle').textContent = out.artikel.judul;
